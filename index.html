@@ -109,7 +109,8 @@
     .lm-k { font-weight: 700; color: var(--navy); min-width: 86px; flex-shrink: 0; }
     .lm-v { color: #1e293b; font-weight: 500; word-break: break-word; }
     .lm-right-col { width: 148px; flex-shrink: 0; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 160px; }
-    .lm-qr { background: #fff; padding: 5px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .lm-qr { background: #ffffff; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; display: inline-block; }
+.lm-qr img, .lm-qr canvas { width: 96px !important; height: 96px !important; }
     .lm-sign-block { margin-top: 8px; text-align: center; width: 100%; }
     .lm-sign-img { height: 48px; max-width: 144px; width: auto; object-fit: contain; display: block; margin: 0 auto 2px auto; }
     .lm-sign-line { border-top: 1px solid #64748b; padding-top: 3px; font-size: 9px; font-weight: 700; color: #475569; text-transform: uppercase; }
@@ -1189,11 +1190,20 @@
     var qrEl = document.getElementById("lmQrBox");
     qrEl.innerHTML = "";
     if (typeof QRCode !== "undefined") {
-      new QRCode(qrEl, {
-        text: "SIT ALUMS LIFETIME MEMBER\nID: " + p.membershipNo + "\nName: " + p.name + "\nDept: " + p.dept + "\nBatch: " + p.batch + "\nBlood: " + p.bloodGroup,
-        width: 82, height: 82, colorDark: "#0f1c4d", colorLight: "#ffffff"
-      });
-    }
+   var qrPayload = "SIT ALUMS\nID: " + (p.membershipNo || "")
+     + "\nName: " + (p.name || "")
+     + "\nDept: " + (p.dept || "")
+     + "\nBatch: " + (p.batch || "")
+     + "\nBlood: " + (p.bloodGroup || "N/A");
+   new QRCode(qrEl, {
+     text: qrPayload,
+     width: 240,
+     height: 240,
+     colorDark: "#000000",
+     colorLight: "#ffffff",
+     correctLevel: QRCode.CorrectLevel.M
+   });
+ }
   }
 
   function downloadCardPng() {
