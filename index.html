@@ -244,14 +244,12 @@
                 <option>BBA</option><option>BCA</option><option>MBA</option><option>MCA</option><option>BHMCT</option>
               </select>
             </div>
-            
-<div class="input-box">
-  <label>Passing Out Year (Batch) *</label>
-  <select id="mBatch">
-    <option value="">Select Passing Out Year...</option>
-  </select>
-</div>
-            
+            <div class="input-box">
+              <label>Passing Out Year (Batch) *</label>
+              <select id="mBatch">
+                <option value="">Select Passing Out Year...</option>
+              </select>
+            </div>
             <div class="input-box"><label>Mobile / WhatsApp No. *</label><input id="mPhone" maxlength="10" placeholder="10-digit mobile"></div>
             <div class="input-box">
               <label>Blood Group *</label>
@@ -312,7 +310,7 @@
           <div class="grid" style="margin-bottom:16px;">
             <div class="input-box"><label>12-Digit Transaction ID / UTR Number *</label><input id="mUtr" required placeholder="Enter exact UTR / Ref No."></div>
             <div class="input-box"><label>Date of Payment *</label><input type="date" id="mPayDate"></div>
-            <label>Upload Payment Receipt Screenshot * (JPG/PNG/PDF)</label><input type="file" id="mReceipt" accept="image/jpeg,image/png,application/pdf"></div>
+            <div class="input-box"><label>Upload Payment Receipt Screenshot * (JPG/PNG/PDF)</label><input type="file" id="mReceipt" accept="image/jpeg,image/png,application/pdf"></div>
           </div>
 
           <p style="font-size:11.5px; color:#475569; background:#f8fafc; border:1px solid var(--border); padding:10px 12px; border-radius:8px; margin-bottom:16px; line-height:1.5;">
@@ -478,7 +476,7 @@
           <option>BBA</option><option>BCA</option><option>MBA</option><option>MCA</option><option>BHMCT</option>
         </select>
       </div>
-      <div class="input-box"><label>Batch (Passing Out Year e.g., 2022)</label><input id="fBatch" placeholder="Type batch/year..." oninput="renderDirectory()"></div>
+      <div class="input-box"><label>Batch (Passing Out Year e.g., 2022)</label><input id="fBatch" placeholder="Type passing out year..." oninput="renderDirectory()"></div>
     </div>
     <div id="directoryGrid" class="card-grid"></div>
   </div>
@@ -549,7 +547,8 @@
 </div>
 
 <script>
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbxfCDDNOeLkvUisNmO12_g7SB_-bxgb0_dkNQx-EqfdTC_Vw9jCEn1ySzn3tELITy1k/exec";
+  // PASTE YOUR NEW APPS SCRIPT /exec URL INSIDE THE QUOTES BELOW
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbwmfl61Gd36aTCm_ej0z_b_w1RGHLkzbWyPYjIR9C0D3ENd35jKwy0pNu4NqHakmMM/exec";
 
   (function initApiBridge() {
     if (typeof google !== "undefined" && google.script && google.script.run) return;
@@ -600,6 +599,7 @@
 
     window.google = { script: { run: createRunner(null, null) } };
   })();
+
   var FALLBACK_LOGO = "https://www.sittechno.org/img/siliguri-institute-of-technology-logo.png";
   var selectedRole = "Alumni";
   var otpTargetRole = "Alumni";
@@ -668,19 +668,22 @@
     document.getElementById("loginBox").style.display = show ? "none" : "block";
     document.getElementById("signupBox").style.display = show ? "block" : "none";
   }
-function populatePassingYears() {
-  var sel = document.getElementById("mBatch");
-  if (!sel) return;
-  var currentYear = new Date().getFullYear();
-  var html = '<option value="">Select Passing Out Year...</option>';
-  for (var y = currentYear; y >= 2000; y--) {
-    html += '<option value="' + y + '">' + y + '</option>';
+
+  function populatePassingYears() {
+    var sel = document.getElementById("mBatch");
+    if (!sel) return;
+    var currentYear = new Date().getFullYear();
+    var html = '<option value="">Select Passing Out Year...</option>';
+    for (var y = currentYear; y >= 2000; y--) {
+      html += '<option value="' + y + '">' + y + '</option>';
+    }
+    sel.innerHTML = html;
   }
-  sel.innerHTML = html;
-}
+
   // Wire Auth screen event listeners cleanly
   document.addEventListener("DOMContentLoaded", function() {
     populatePassingYears();
+
     var pills = document.querySelectorAll("#rolePillsBar .role-pill");
     for (var i = 0; i < pills.length; i++) {
       pills[i].addEventListener("click", function() {
@@ -1016,7 +1019,8 @@ function populatePassingYears() {
     }
   }
 
-  var required = [
+  function goToPaymentStep() {
+    var required = [
       ["mName", "Full Name"],
       ["mDept", "Department"],
       ["mBatch", "Passing Out Year"],
@@ -1058,7 +1062,6 @@ function populatePassingYears() {
 
   function compressImageToBase64(file, maxDim, quality) {
     return new Promise(function(resolve, reject) {
-      // Leave PDFs untouched
       if (!file.type || file.type.indexOf("image/") !== 0) {
         return readFileBase64(file).then(resolve).catch(reject);
       }
@@ -1326,7 +1329,7 @@ function populatePassingYears() {
         + '<div style="font-size:12px; color:#334155; line-height:1.55;">'
         + '<b>Email:</b> ' + esc(a.email) + ' | <b>Ph:</b> ' + esc(a.phone) + '<br>'
         + '<b>Work:</b> ' + esc(a.designation || "-") + ' at ' + esc(a.company || "-") + ' (' + esc(a.city || "-") + ')<br>'
-       + '<b>Current Address:</b> ' + esc(a.permanentAddress || "-") + '<br>'
+        + '<b>Current Address:</b> ' + esc(a.permanentAddress || "-") + '<br>'
         + '<b>UTR:</b> ' + esc(a.utrNo || "N/A") + recTag + receiptLink
         + '</div>'
         + actionHtml
