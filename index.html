@@ -244,21 +244,14 @@
                 <option>BBA</option><option>BCA</option><option>MBA</option><option>MCA</option><option>BHMCT</option>
               </select>
             </div>
-            <div class="input-box">
-  <label>Course Duration *</label>
-  <select id="mCourseDuration">
-    <option value="">Select Course Duration...</option>
-    <option value="3 Years Course">3 Years Course</option>
-    <option value="4 Years Course">4 Years Course</option>
-  </select>
-</div>
+            
 <div class="input-box">
   <label>Passing Out Year (Batch) *</label>
   <select id="mBatch">
     <option value="">Select Passing Out Year...</option>
   </select>
 </div>
-            <div class="input-box"><label>University Roll / Reg. No. *</label><input id="mRoll" placeholder="MAKAUT Roll / Reg No."></div>
+            
             <div class="input-box"><label>Mobile / WhatsApp No. *</label><input id="mPhone" maxlength="10" placeholder="10-digit mobile"></div>
             <div class="input-box">
               <label>Blood Group *</label>
@@ -271,7 +264,7 @@
               </select>
             </div>
             <div class="input-box span-full">
-              <label>Permanent Address *</label>
+              <label>Current Address *</label>
               <textarea id="mAddress" rows="2" placeholder="House/Street, Locality, City, State &amp; PIN Code"></textarea>
             </div>
             <div class="input-box"><label>Current Organization / University</label><input id="mCompany" placeholder="e.g., TCS / IIT Kharagpur"></div>
@@ -279,7 +272,7 @@
             <div class="input-box"><label>Current City *</label><input id="mCity" placeholder="e.g., Siliguri / Bengaluru"></div>
             <div class="input-box"><label>LinkedIn Profile URL</label><input type="url" id="mLinkedin" placeholder="https://linkedin.com/in/..."></div>
             <div class="input-box span-full">
-              <label>Passport-Size Photograph * (JPG/PNG ≤ 1.5MB — Printed on your Membership Card)</label>
+              <label>Passport-Size Photograph * (JPG/PNG — auto-optimised for Membership Card)</label>
               <input type="file" id="mPhoto" accept="image/jpeg,image/png">
               <span id="mPhotoExisting" style="font-size:11.5px; color:var(--success); display:none;">✓ Previously uploaded photograph on file (re-upload optional)</span>
             </div>
@@ -319,7 +312,7 @@
           <div class="grid" style="margin-bottom:16px;">
             <div class="input-box"><label>12-Digit Transaction ID / UTR Number *</label><input id="mUtr" required placeholder="Enter exact UTR / Ref No."></div>
             <div class="input-box"><label>Date of Payment *</label><input type="date" id="mPayDate"></div>
-            <div class="input-box"><label>Upload Payment Receipt Screenshot * (JPG/PNG/PDF ≤ 2MB)</label><input type="file" id="mReceipt" accept="image/jpeg,image/png,application/pdf"></div>
+            <label>Upload Payment Receipt Screenshot * (JPG/PNG/PDF)</label><input type="file" id="mReceipt" accept="image/jpeg,image/png,application/pdf"></div>
           </div>
 
           <p style="font-size:11.5px; color:#475569; background:#f8fafc; border:1px solid var(--border); padding:10px 12px; border-radius:8px; margin-bottom:16px; line-height:1.5;">
@@ -523,7 +516,7 @@
             <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
           </select>
         </div>
-        <div class="input-box span-full"><label>Permanent Address</label><textarea id="cAddress" rows="2"></textarea></div>
+        <div class="input-box span-full"><label>Current Address</label><textarea id="cAddress" rows="2"></textarea></div>
         <div class="input-box"><label>Current Organization</label><input id="cCompany"></div>
         <div class="input-box"><label>Designation</label><input id="cDesig"></div>
         <div class="input-box"><label>Current City</label><input id="cCity"></div>
@@ -921,9 +914,7 @@ function populatePassingYears() {
 
     document.getElementById("mName").value = p.name || "";
     document.getElementById("mDept").value = p.dept || "";
-    document.getElementById("mCourseDuration").value = p.courseDuration || "";
     document.getElementById("mBatch").value = p.batch || "";
-    document.getElementById("mRoll").value = p.rollNo || "";
     document.getElementById("mPhone").value = p.phone || "";
     document.getElementById("mBlood").value = p.bloodGroup || "";
     document.getElementById("mAddress").value = p.permanentAddress || "";
@@ -1025,18 +1016,15 @@ function populatePassingYears() {
     }
   }
 
-  function goToPaymentStep() {
-    var required = [
-  ["mName", "Full Name"],
-  ["mDept", "Department"],
-  ["mCourseDuration", "Course Duration"],
-  ["mBatch", "Passing Out Year"],
-  ["mRoll", "University Roll / Reg. No."],
-  ["mPhone", "Mobile Number"],
-  ["mBlood", "Blood Group"],
-  ["mAddress", "Permanent Address"],
-  ["mCity", "Current City"]
-];
+  var required = [
+      ["mName", "Full Name"],
+      ["mDept", "Department"],
+      ["mBatch", "Passing Out Year"],
+      ["mPhone", "Mobile Number"],
+      ["mBlood", "Blood Group"],
+      ["mAddress", "Current Address"],
+      ["mCity", "Current City"]
+    ];
     for (var i = 0; i < required.length; i++) {
       var el = document.getElementById(required[i][0]);
       if (!el.value.trim()) {
@@ -1068,6 +1056,47 @@ function populatePassingYears() {
     });
   }
 
+  function compressImageToBase64(file, maxDim, quality) {
+    return new Promise(function(resolve, reject) {
+      // Leave PDFs untouched
+      if (!file.type || file.type.indexOf("image/") !== 0) {
+        return readFileBase64(file).then(resolve).catch(reject);
+      }
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var img = new Image();
+        img.onload = function() {
+          var w = img.width;
+          var h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          var canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          var dataUrl = canvas.toDataURL("image/jpeg", quality);
+          resolve({ base64: dataUrl.split(",")[1], mime: "image/jpeg" });
+        };
+        img.onerror = function() {
+          readFileBase64(file).then(resolve).catch(reject);
+        };
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
   function submitApplication() {
     var utr = document.getElementById("mUtr").value.trim();
     var receiptFile = document.getElementById("mReceipt").files[0];
@@ -1075,19 +1104,27 @@ function populatePassingYears() {
     if (!receiptFile && !state.profile.paymentReceiptUrl) return showToast("Please upload your payment receipt screenshot.");
 
     var photoFile = document.getElementById("mPhoto").files[0];
-    if (photoFile && photoFile.size > 1.5 * 1024 * 1024) return showToast("Photo must be under 1.5 MB.");
-    if (receiptFile && receiptFile.size > 2 * 1024 * 1024) return showToast("Receipt file must be under 2 MB.");
+    if (photoFile && photoFile.size > 10 * 1024 * 1024) {
+      return showToast("Passport photo is too large (max 10 MB).");
+    }
+    if (receiptFile) {
+      var isPdf = receiptFile.type === "application/pdf";
+      if (isPdf && receiptFile.size > 5 * 1024 * 1024) {
+        return showToast("Receipt PDF must be under 5 MB.");
+      }
+      if (!isPdf && receiptFile.size > 10 * 1024 * 1024) {
+        return showToast("Receipt image is too large (max 10 MB).");
+      }
+    }
 
     var btn = document.getElementById("btnSubmitApp");
-    btn.disabled = true; btn.textContent = "Uploading & Submitting...";
+    btn.disabled = true; btn.textContent = "Optimising & Submitting...";
 
     var payload = {
       email: state.profile.email,
       name: document.getElementById("mName").value,
       dept: document.getElementById("mDept").value,
-      courseDuration: document.getElementById("mCourseDuration").value,
       batch: document.getElementById("mBatch").value,
-      rollNo: document.getElementById("mRoll").value,
       phone: document.getElementById("mPhone").value,
       bloodGroup: document.getElementById("mBlood").value,
       permanentAddress: document.getElementById("mAddress").value,
@@ -1099,8 +1136,8 @@ function populatePassingYears() {
       paymentDate: document.getElementById("mPayDate").value
     };
 
-    var p1 = photoFile ? readFileBase64(photoFile) : Promise.resolve(null);
-    var p2 = receiptFile ? readFileBase64(receiptFile) : Promise.resolve(null);
+    var p1 = photoFile ? compressImageToBase64(photoFile, 600, 0.82) : Promise.resolve(null);
+    var p2 = receiptFile ? compressImageToBase64(receiptFile, 1400, 0.85) : Promise.resolve(null);
 
     Promise.all([p1, p2]).then(function(files) {
       if (files[0]) { payload.photoBase64 = files[0].base64; payload.photoMime = files[0].mime; }
@@ -1283,13 +1320,13 @@ function populatePassingYears() {
         + '<div style="display:flex; gap:12px; align-items:center;">'
         + '<img class="avatar" src="' + esc(imgUrl) + '">'
         + '<div style="flex:1;"><b style="color:var(--navy);">' + esc(a.name) + '</b>' + bloodTag + '<br>'
-        + '<span style="font-size:12px; color:var(--muted);">' + esc(a.dept) + ' • Batch ' + esc(a.batch) + (a.courseDuration ? ' (' + esc(a.courseDuration) + ')' : '') + ' • Roll: ' + esc(a.rollNo) + '</span><br>'
+        + '<span style="font-size:12px; color:var(--muted);">' + esc(a.dept) + ' • Batch ' + esc(a.batch) + '</span><br>'
         + '<span class="badge ' + statusBadge(a.appStatus) + '" style="margin-top:3px;">' + esc(shortStatus(a.appStatus)) + '</span></div>'
         + '</div>'
         + '<div style="font-size:12px; color:#334155; line-height:1.55;">'
         + '<b>Email:</b> ' + esc(a.email) + ' | <b>Ph:</b> ' + esc(a.phone) + '<br>'
         + '<b>Work:</b> ' + esc(a.designation || "-") + ' at ' + esc(a.company || "-") + ' (' + esc(a.city || "-") + ')<br>'
-        + '<b>Permanent Address:</b> ' + esc(a.permanentAddress || "-") + '<br>'
+       + '<b>Current Address:</b> ' + esc(a.permanentAddress || "-") + '<br>'
         + '<b>UTR:</b> ' + esc(a.utrNo || "N/A") + recTag + receiptLink
         + '</div>'
         + actionHtml
@@ -1443,12 +1480,12 @@ function populatePassingYears() {
 
   function exportCSV(mode) {
     var headers = mode === "accounts"
-      ? ["App_ID","Name","Email","Dept","Batch","Course_Duration","Phone","UTR_No","Payment_Date","Amount_INR","Status","Accounts_Receipt_No","Accounts_Remark","Receipt_URL"]
-      : ["App_ID","Membership_No","Name","Email","Dept","Course_Duration","Batch","Roll_No","Phone","Blood_Group","Permanent_Address","Company","City","UTR_No","Status","Accounts_Receipt_No","Admin_Approved_On"];
+      ? ["App_ID","Name","Email","Dept","Batch","Phone","UTR_No","Payment_Date","Amount_INR","Status","Accounts_Receipt_No","Accounts_Remark","Receipt_URL"]
+      : ["App_ID","Membership_No","Name","Email","Dept","Batch","Phone","Blood_Group","Current_Address","Company","City","UTR_No","Status","Accounts_Receipt_No","Admin_Approved_On"];
     var rows = state.allApplications.map(function(a) {
       var cols = mode === "accounts"
-        ? [a.id, a.name, a.email, a.dept, a.batch, a.courseDuration, a.phone, a.utrNo, a.paymentDate, a.paymentAmount, a.appStatus, a.accountsReceiptNo, a.accountsRemark, a.paymentReceiptUrl]
-        : [a.id, a.membershipNo, a.name, a.email, a.dept, a.courseDuration, a.batch, a.rollNo, a.phone, a.bloodGroup, a.permanentAddress, a.company, a.city, a.utrNo, a.appStatus, a.accountsReceiptNo, a.adminApprovedOn];
+        ? [a.id, a.name, a.email, a.dept, a.batch, a.phone, a.utrNo, a.paymentDate, a.paymentAmount, a.appStatus, a.accountsReceiptNo, a.accountsRemark, a.paymentReceiptUrl]
+        : [a.id, a.membershipNo, a.name, a.email, a.dept, a.batch, a.phone, a.bloodGroup, a.permanentAddress, a.company, a.city, a.utrNo, a.appStatus, a.accountsReceiptNo, a.adminApprovedOn];
       return cols.map(function(v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(",");
     });
     var blob = new Blob([[headers.join(",")].concat(rows).join("\n")], { type: "text/csv" });
