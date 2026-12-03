@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIT Alums — Official Alumni Association Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f1c4d;
+      --navy-mid: #1e3a8a;
+      --gold: #c59b27;
+      --gold-light: #f6e7b4;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 20px; }
+
+    .card { background: var(--surface); border-radius: 16px; padding: 26px; border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(15, 28, 77, 0.05); margin-bottom: 20px; }
+
+    /* Auth Layout */
+    .auth-shell { max-width: 500px; margin: 30px auto; }
+    .auth-brand { text-align: center; padding-bottom: 18px; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .auth-logo { max-width: 290px; width: 100%; height: auto; object-fit: contain; margin-bottom: 10px; }
+    .auth-subtitle { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+
+    /* Role Pills */
+    .role-pills { display: flex; gap: 6px; background: #eef2ff; padding: 5px; border-radius: 12px; margin-bottom: 20px; position: relative; z-index: 5; }
+    .role-pill { flex: 1; padding: 10px 6px; border: none; border-radius: 9px; background: transparent; color: #334155; font-weight: 600; font-size: 12.5px; cursor: pointer; transition: background 0.2s, color 0.2s; user-select: none; }
+    .role-pill:hover:not(.active) { background: #dbeafe; color: var(--navy); }
+    .role-pill.active { background: var(--navy); color: #fff; box-shadow: 0 3px 10px rgba(15, 28, 77, 0.22); }
+
+    /* Top Navbar */
+    .topbar { background: linear-gradient(135deg, var(--navy), var(--navy-mid)); color: #fff; border-radius: 16px; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(15, 28, 77, 0.16); }
+    .topbar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .logo-pill { background: #fff; padding: 6px 12px; border-radius: 10px; display: inline-flex; align-items: center; }
+    .logo-pill img { height: 38px; width: auto; object-fit: contain; display: block; }
+    .topbar-title { font-size: 18px; font-weight: 700; line-height: 1.2; }
+    .topbar-sub { font-size: 12px; opacity: 0.88; margin-top: 2px; }
+
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .tab-btn { padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--navy); font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .tab-btn:hover { background: #eef2ff; }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
+    .span-full { grid-column: 1 / -1; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+    .item-card { border: 1px solid var(--border); border-radius: 14px; padding: 18px; background: #f8fafc; display: flex; flex-direction: column; gap: 10px; }
+    .input-box { display: flex; flex-direction: column; gap: 5px; }
+    .input-box label { font-size: 12px; font-weight: 600; color: #475569; }
+    .input-box input, .input-box select, .input-box textarea { padding: 10px 13px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; background: #fff; color: var(--text); outline: none; width: 100%; }
+    .input-box input:focus, .input-box select:focus, .input-box textarea:focus { border-color: var(--navy-mid); box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); }
+
+    .btn { padding: 10px 18px; border: none; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-mid); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #e2e8f0; color: var(--navy); }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.26); }
+    .link-btn { background: none; border: none; color: var(--navy-mid); font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+    .avatar { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; border: 2px solid var(--navy-mid); background: #e2e8f0; flex-shrink: 0; }
+    .badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; display: inline-block; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-wait { background: #fef3c7; color: #b45309; }
+    .badge-err { background: #fee2e2; color: #b91c1c; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-blood { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; font-weight: 700; }
+
+    .stepper { display: flex; justify-content: space-between; gap: 12px; margin: 22px 0; flex-wrap: wrap; }
+    .step-item { flex: 1; min-width: 180px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; }
+    .step-item.done { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .step-item.active { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+    .step-item.rejected { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+    .bank-box { background: linear-gradient(135deg, #f8fafc, #eff6ff); border: 1.5px dashed var(--navy-mid); border-radius: 14px; padding: 20px; display: flex; gap: 24px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+    .bank-row { font-size: 13.5px; margin-bottom: 6px; color: #334155; }
+    .bank-row b { color: var(--navy); }
+
+    /* Lifetime Membership Card */
+    .lm-wrapper { overflow-x: auto; padding: 8px 0; }
+    .lm-card { width: 600px; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #ffffff; border: 2px solid var(--navy); box-shadow: 0 18px 42px rgba(15, 28, 77, 0.2); text-align: left; }
+    .lm-top-bar { background: #ffffff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; }
+    .lm-logo { height: 42px; width: auto; object-fit: contain; display: block; }
+    .lm-ribbon { background: linear-gradient(135deg, var(--navy), var(--navy-mid)); color: #fff; padding: 8px 22px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--gold); }
+    .lm-ribbon-title { font-family: 'Playfair Display', serif; font-size: 15px; letter-spacing: 0.8px; color: var(--gold-light); }
+    .lm-ribbon-tag { background: var(--gold); color: var(--navy); font-size: 10.5px; font-weight: 800; padding: 3px 10px; border-radius: 20px; }
+    .lm-body { padding: 20px 22px 16px 22px; display: flex; gap: 18px; align-items: flex-start; background: #ffffff; }
+    .lm-left-col { width: 110px; flex-shrink: 0; text-align: center; }
+    .lm-photo { width: 106px; height: 124px; object-fit: cover; border-radius: 10px; border: 2.5px solid var(--navy); background: #e2e8f0; display: block; margin: 0 auto 8px auto; }
+    .lm-blood-pill { display: inline-block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; font-size: 11px; font-weight: 800; padding: 2px 10px; border-radius: 12px; }
+    .lm-center-col { flex: 1; font-size: 12px; line-height: 1.55; color: #334155; }
+    .lm-member-name { font-size: 17px; font-weight: 800; color: var(--navy); text-transform: uppercase; margin-bottom: 6px; }
+    .lm-kv { display: flex; gap: 6px; margin-bottom: 3px; }
+    .lm-k { font-weight: 700; color: var(--navy); min-width: 86px; flex-shrink: 0; }
+    .lm-v { color: #1e293b; font-weight: 500; word-break: break-word; }
+    .lm-right-col { width: 112px; flex-shrink: 0; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 150px; }
+    .lm-qr { background: #fff; padding: 5px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    .lm-sign-block { margin-top: 12px; text-align: center; width: 100%; }
+    .lm-sign-img { height: 26px; max-width: 100px; object-fit: contain; display: block; margin: 0 auto 2px auto; }
+    .lm-sign-line { border-top: 1px solid #64748b; padding-top: 3px; font-size: 9px; font-weight: 700; color: #475569; text-transform: uppercase; }
+    .lm-footer { background: var(--navy); color: #e2e8f0; padding: 9px 22px; font-size: 10.5px; display: flex; justify-content: space-between; align-items: center; }
+    .lm-footer b { color: var(--gold-light); }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .modal-box { background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.22); }
+    #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 11px 22px; border-radius: 10px; font-size: 13px; font-weight: 500; display: none; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #membershipCardCapture, #membershipCardCapture * { visibility: visible; }
+      #membershipCardCapture { position: absolute; left: 0; top: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- ==================== AUTH SCREEN ==================== -->
+<div id="authView" class="container">
+  <div class="card auth-shell">
+    <div class="auth-brand">
+      <img class="auth-logo" src="https://www.sittechno.org/img/siliguri-institute-of-technology-logo.png" alt="Siliguri Institute of Technology">
+      <h2 style="color:var(--navy); font-size:21px; font-weight:800;">SIT Alums</h2>
+      <p class="auth-subtitle">Official Web Portal • SIT Alumni Association, Sukna</p>
+    </div>
+
+    <div class="role-pills" id="rolePillsBar">
+      <button type="button" class="role-pill active" data-role="Alumni">Alumni</button>
+      <button type="button" class="role-pill" data-role="Accounts">Account Officer</button>
+      <button type="button" class="role-pill" data-role="Admin">Admin</button>
+    </div>
+
+    <!-- LOGIN BOX -->
+    <div id="loginBox">
+      <form id="loginFormEl">
+        <div class="input-box" style="margin-bottom:13px;">
+          <label id="loginEmailLabel">Alumni Gmail Address</label>
+          <input type="email" id="loginEmail" required placeholder="yourname@gmail.com">
+        </div>
+        <div class="input-box" style="margin-bottom:18px;">
+          <label>Password</label>
+          <input type="password" id="loginPass" required placeholder="Enter password">
+        </div>
+        <button id="btnLogin" type="submit" class="btn btn-primary" style="width:100%; padding:12px;">Login as Alumni</button>
+      </form>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; flex-wrap:wrap; gap:8px;">
+        <button type="button" id="btnForgotPwdLink" class="link-btn">Forgot / Change Password (OTP)</button>
+        <button type="button" id="showSignupLink" class="link-btn" style="color:var(--success);">New Alumni? Sign Up (Gmail)</button>
+      </div>
+      <p id="staffNotice" style="display:none; margin-top:14px; font-size:11.5px; color:#475569; background:#f8fafc; border:1px solid var(--border); padding:10px 12px; border-radius:10px; line-height:1.5;">
+        Admin &amp; Account Officer logins are provisioned by the Portal Developer. Click <b>Forgot / Change Password (OTP)</b> anytime to set your password via Gmail OTP.
+      </p>
+    </div>
+
+    <!-- ALUMNI SIGN-UP BOX -->
+    <div id="signupBox" style="display:none;">
+      <form id="signupFormEl">
+        <div class="grid" style="grid-template-columns:1fr; gap:12px; margin-bottom:16px;">
+          <div class="input-box"><label>Full Name *</label><input id="regName" required placeholder="As per university records"></div>
+          <div class="input-box">
+            <label>Gmail Address * (@gmail.com only)</label>
+            <div style="display:flex; gap:8px;">
+              <input type="email" id="regEmail" required placeholder="yourname@gmail.com">
+              <button id="btnSendSignupOtp" type="button" class="btn btn-light" style="white-space:nowrap;">Send OTP</button>
+            </div>
+          </div>
+          <div class="input-box"><label>6-Digit Gmail OTP *</label><input id="regOtp" maxlength="6" required placeholder="Enter 6-digit OTP"></div>
+          <div class="input-box"><label>Create Password * (min 6 chars)</label><input type="password" id="regPass" minlength="6" required></div>
+        </div>
+        <button id="btnReg" type="submit" class="btn btn-success" style="width:100%; padding:12px;">Verify Gmail &amp; Create Account</button>
+      </form>
+      <div style="text-align:center; margin-top:14px;">
+        <button type="button" id="btnBackToLogin" class="link-btn">← Back to Login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN PORTAL SCREEN ==================== -->
+<div id="portalView" class="container" style="display:none;">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-pill">
+        <img id="portalTopLogo" src="https://www.sittechno.org/img/siliguri-institute-of-technology-logo.png" alt="SIT Logo">
+      </div>
+      <div>
+        <div id="welcomeText" class="topbar-title">Welcome</div>
+        <div id="subStatus" class="topbar-sub"></div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="btn btn-ghost" onclick="openOtpModal(state.profile.role, state.profile.email)">
+        <span class="material-icons-round" style="font-size:17px;">key</span> Change Password (OTP)
+      </button>
+      <button type="button" class="btn btn-ghost" onclick="logout()">
+        <span class="material-icons-round" style="font-size:17px;">logout</span> Logout
+      </button>
+    </div>
+  </div>
+
+  <div id="portalTabs" class="tabs"></div>
+
+  <!-- ========== TAB 1: LIFETIME MEMBERSHIP (ALUMNI) ========== -->
+  <div id="membershipTab" class="tab-panel" style="display:none;">
+
+    <!-- A. WELCOME & 2-STEP REGISTRATION FORM -->
+    <div id="regFormContainer" style="display:none;">
+      <div class="card">
+        <h3 style="color:var(--navy); font-size:19px; margin-bottom:8px;">Welcome to SIT Alums — Lifetime Membership Registration</h3>
+        <p style="font-size:13px; color:#475569; line-height:1.65; margin-bottom:14px;">
+          Welcome to the <b>SIT Alums</b> — the Web Portal for SIT Alumni Association! This platform reconnects alumni, strengthens lifelong bonds, and builds a vibrant global community of SIT graduates. Registration grants you <b>Lifetime Membership</b> with a <b>one-time fee of ₹500</b> (no annual or recurring charges).
+        </p>
+
+        <div id="rejectionAlert" style="display:none; background:#fef2f2; border:1px solid #fca5a5; color:#991b1b; padding:12px 16px; border-radius:10px; font-size:13px; margin-bottom:16px;"></div>
+
+        <!-- STEP 1: DETAILS -->
+        <div id="formStep1">
+          <h4 style="color:var(--navy); border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-bottom:16px;">Step 1 of 2: Personal, Academic &amp; Contact Details</h4>
+          <div class="grid" style="margin-bottom:20px;">
+            <div class="input-box"><label>Full Name *</label><input id="mName" required></div>
+            <div class="input-box">
+              <label>Department *</label>
+              <select id="mDept">
+                <option value="">Select Department...</option>
+                <option>CSE</option><option>CSE-AIML</option><option>IT</option>
+                <option>ECE</option><option>EE</option><option>CE</option>
+                <option>BBA</option><option>BCA</option><option>MBA</option><option>MCA</option><option>BHMCT</option>
+              </select>
+            </div>
+            <div class="input-box">
+  <label>Course Duration *</label>
+  <select id="mCourseDuration">
+    <option value="">Select Course Duration...</option>
+    <option value="3 Years Course">3 Years Course</option>
+    <option value="4 Years Course">4 Years Course</option>
+  </select>
+</div>
+<div class="input-box">
+  <label>Passing Out Year (Batch) *</label>
+  <select id="mBatch">
+    <option value="">Select Passing Out Year...</option>
+  </select>
+</div>
+            <div class="input-box"><label>University Roll / Reg. No. *</label><input id="mRoll" placeholder="MAKAUT Roll / Reg No."></div>
+            <div class="input-box"><label>Mobile / WhatsApp No. *</label><input id="mPhone" maxlength="10" placeholder="10-digit mobile"></div>
+            <div class="input-box">
+              <label>Blood Group *</label>
+              <select id="mBlood">
+                <option value="">Select Blood Group...</option>
+                <option>A+</option><option>A-</option>
+                <option>B+</option><option>B-</option>
+                <option>O+</option><option>O-</option>
+                <option>AB+</option><option>AB-</option>
+              </select>
+            </div>
+            <div class="input-box span-full">
+              <label>Permanent Address *</label>
+              <textarea id="mAddress" rows="2" placeholder="House/Street, Locality, City, State &amp; PIN Code"></textarea>
+            </div>
+            <div class="input-box"><label>Current Organization / University</label><input id="mCompany" placeholder="e.g., TCS / IIT Kharagpur"></div>
+            <div class="input-box"><label>Designation / Role</label><input id="mDesig" placeholder="e.g., Software Engineer"></div>
+            <div class="input-box"><label>Current City *</label><input id="mCity" placeholder="e.g., Siliguri / Bengaluru"></div>
+            <div class="input-box"><label>LinkedIn Profile URL</label><input type="url" id="mLinkedin" placeholder="https://linkedin.com/in/..."></div>
+            <div class="input-box span-full">
+              <label>Passport-Size Photograph * (JPG/PNG ≤ 1.5MB — Printed on your Membership Card)</label>
+              <input type="file" id="mPhoto" accept="image/jpeg,image/png">
+              <span id="mPhotoExisting" style="font-size:11.5px; color:var(--success); display:none;">✓ Previously uploaded photograph on file (re-upload optional)</span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <button type="button" class="btn btn-primary" onclick="goToPaymentStep()">Proceed to Payment (₹500) →</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: PAYMENT & RECEIPT UPLOAD -->
+        <div id="formStep2" style="display:none;">
+          <h4 style="color:var(--navy); border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-bottom:16px;">Step 2 of 2: One-Time Membership Fee Payment (₹500)</h4>
+
+          <div class="bank-box">
+            <div id="paymentQrWrap" style="text-align:center; background:#fff; padding:12px; border-radius:12px; border:1px solid #cbd5e1; min-width:170px;">
+              <div id="paymentQrCode" style="display:flex; justify-content:center;"></div>
+              <div style="font-size:11.5px; font-weight:700; color:var(--navy); margin-top:6px;">Scan &amp; Pay ₹500</div>
+            </div>
+            <div style="flex:1; min-width:260px;">
+              <div class="bank-row"><b>Membership Fee:</b> ₹500 (One-time Lifetime Payment)</div>
+              <div class="bank-row"><b>Account Name:</b> SIT Alumni Association Sukna</div>
+              <div class="bank-row"><b>Bank &amp; Branch:</b> Union Bank of India, SIT Branch</div>
+              <div class="bank-row">
+                <b>Account Number:</b> 588501010050725
+                <button type="button" class="link-btn" style="margin-left:8px;" onclick="copyText('588501010050725')">Copy</button>
+              </div>
+              <div class="bank-row">
+                <b>IFSC Code:</b> UBIN0558851
+                <button type="button" class="link-btn" style="margin-left:8px;" onclick="copyText('UBIN0558851')">Copy</button>
+              </div>
+              <p style="font-size:12px; color:#475569; margin-top:8px; line-height:1.55;">
+                Transfer ₹500 via UPI (GPay, PhonePe, Paytm) or Net Banking and note the <b>12-digit Transaction ID / UTR Number</b>. For smooth processing, you may also send the payment screenshot to either Jt. Coordinator, ACC, SIT at <b>9477175422 / 9126082162</b>.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid" style="margin-bottom:16px;">
+            <div class="input-box"><label>12-Digit Transaction ID / UTR Number *</label><input id="mUtr" required placeholder="Enter exact UTR / Ref No."></div>
+            <div class="input-box"><label>Date of Payment *</label><input type="date" id="mPayDate"></div>
+            <div class="input-box"><label>Upload Payment Receipt Screenshot * (JPG/PNG/PDF ≤ 2MB)</label><input type="file" id="mReceipt" accept="image/jpeg,image/png,application/pdf"></div>
+          </div>
+
+          <p style="font-size:11.5px; color:#475569; background:#f8fafc; border:1px solid var(--border); padding:10px 12px; border-radius:8px; margin-bottom:16px; line-height:1.5;">
+            <b>Note:</b> Ensure the Transaction ID is entered accurately to avoid delays (profiles are activated within 7 days). All information remains confidential with the Alumni Connect Cell, Siliguri Institute of Technology, for official SIT Alumni Association purposes only.
+          </p>
+
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <button type="button" class="btn btn-light" onclick="backToStep1()">← Back to Details</button>
+            <button id="btnSubmitApp" type="button" class="btn btn-success" onclick="submitApplication()">Submit Lifetime Membership Application</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- B. STATUS TRACKER -->
+    <div id="statusTrackerContainer" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h3 id="statusHeadline" style="color:var(--navy);"></h3>
+        <span id="statusMainBadge" class="badge"></span>
+      </div>
+      <p id="statusDescription" style="font-size:13.5px; color:#475569; margin-top:6px;"></p>
+
+      <div class="stepper">
+        <div id="stepSubmitted" class="step-item">
+          <div style="font-weight:700;">1. Application Submitted</div>
+          <div id="stepSubMeta" style="font-size:11.5px; margin-top:4px;"></div>
+        </div>
+        <div id="stepAccounts" class="step-item">
+          <div style="font-weight:700;">2. Account Section Verification</div>
+          <div id="stepAccMeta" style="font-size:11.5px; margin-top:4px;"></div>
+        </div>
+        <div id="stepAdmin" class="step-item">
+          <div style="font-weight:700;">3. Admin Final Approval</div>
+          <div id="stepAdmMeta" style="font-size:11.5px; margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <div id="resubmitActionBox" style="display:none; text-align:center; margin-top:16px;">
+        <button type="button" class="btn btn-primary" onclick="openResubmitForm()">Edit Details &amp; Re-Submit Application</button>
+      </div>
+    </div>
+
+    <!-- C. OFFICIAL LIFETIME MEMBERSHIP CARD -->
+    <div id="approvedCardContainer" class="card" style="display:none; text-align:center;">
+      <div style="display:inline-flex; align-items:center; gap:6px; background:#dcfce7; color:#166534; padding:6px 14px; border-radius:20px; font-size:13px; font-weight:700; margin-bottom:10px;">
+        <span class="material-icons-round" style="font-size:18px;">verified</span> Approved — You are now a Lifetime Member!
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:18px;">Download your official SIT Alumni Association Lifetime Membership Card below.</p>
+
+      <div class="lm-wrapper">
+        <div id="membershipCardCapture" class="lm-card">
+          <div class="lm-top-bar">
+            <img id="lmLogo" class="lm-logo" alt="SIT Logo">
+            <div style="text-align:right;">
+              <div style="font-size:11.5px; font-weight:800; color:var(--navy); letter-spacing:0.4px;">ALUMNI CONNECT CELL</div>
+              <div style="font-size:10px; color:#64748b;">Salbari, Sukna, Siliguri • West Bengal</div>
+            </div>
+          </div>
+
+          <div class="lm-ribbon">
+            <span class="lm-ribbon-title">SIT ALUMNI ASSOCIATION</span>
+            <span class="lm-ribbon-tag">LIFETIME MEMBER</span>
+          </div>
+
+          <div class="lm-body">
+            <div class="lm-left-col">
+              <img id="lmPhoto" class="lm-photo" alt="Member Photo">
+              <span id="lmBlood" class="lm-blood-pill"></span>
+            </div>
+
+            <div class="lm-center-col">
+              <div id="lmName" class="lm-member-name"></div>
+              <div class="lm-kv"><span class="lm-k">Member ID:</span><span id="lmMemId" class="lm-v" style="color:var(--navy); font-weight:800;"></span></div>
+              <div class="lm-kv"><span class="lm-k">Department:</span><span id="lmDept" class="lm-v"></span></div>
+              <div class="lm-kv"><span class="lm-k">Batch:</span><span id="lmBatch" class="lm-v"></span></div>
+              <div class="lm-kv"><span class="lm-k">Contact:</span><span id="lmPhone" class="lm-v"></span></div>
+              <div class="lm-kv"><span class="lm-k">Organisation:</span><span id="lmOrg" class="lm-v"></span></div>
+              <div class="lm-kv"><span class="lm-k">Address:</span><span id="lmAddr" class="lm-v" style="font-size:11px; line-height:1.4;"></span></div>
+            </div>
+
+            <div class="lm-right-col">
+              <div id="lmQrBox" class="lm-qr"></div>
+              <div class="lm-sign-block">
+                <img id="lmSignImg" class="lm-sign-img" style="display:none;" alt="Signature">
+                <div class="lm-sign-line">Authorised Signatory</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lm-footer">
+            <span>Status: <b>Verified Lifetime Member</b></span>
+            <span id="lmApprovedDate"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:center; gap:12px; margin-top:20px; flex-wrap:wrap;">
+        <button type="button" id="btnDownloadPng" class="btn btn-primary" onclick="downloadCardPng()">
+          <span class="material-icons-round">download</span> Download Card (High-Res PNG)
+        </button>
+        <button type="button" class="btn btn-light" onclick="window.print()">
+          <span class="material-icons-round">print</span> Print / Save as PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB 2: ACCOUNT OFFICER QUEUE ========== -->
+  <div id="accountsTab" class="tab-panel card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+      <div>
+        <h3 style="color:var(--navy);">Account Section — Payment Verification Queue</h3>
+        <p id="accStats" style="font-size:12.5px; color:var(--muted);"></p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <select id="accFilter" onchange="renderAccountsQueue()" style="padding:8px 12px; border-radius:9px; border:1px solid #cbd5e1; font-size:13px;">
+          <option value="Pending_Accounts">Pending Verification</option>
+          <option value="APPROVED_BY_ACC">Approved by Accounts</option>
+          <option value="Rejected_Accounts">Rejected</option>
+          <option value="ALL">All Submitted</option>
+        </select>
+        <button type="button" class="btn btn-success" onclick="exportCSV('accounts')">
+          <span class="material-icons-round">download</span> Export Accounts CSV
+        </button>
+      </div>
+    </div>
+    <div id="accountsGrid" class="card-grid"></div>
+  </div>
+
+  <!-- ========== TAB 3: ADMIN VERIFICATION QUEUE ========== -->
+  <div id="adminTab" class="tab-panel card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+      <div>
+        <h3 style="color:var(--navy);">Admin — Final Lifetime Membership Approval</h3>
+        <p id="admStats" style="font-size:12.5px; color:var(--muted);"></p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <select id="admFilter" onchange="renderAdminQueue()" style="padding:8px 12px; border-radius:9px; border:1px solid #cbd5e1; font-size:13px;">
+          <option value="Pending_Admin">Pending Admin Approval (Accounts Verified)</option>
+          <option value="Approved">Approved Lifetime Members</option>
+          <option value="Pending_Accounts">Waiting at Accounts</option>
+          <option value="REJECTED">Rejected</option>
+          <option value="ALL">All Applicants</option>
+        </select>
+        <button type="button" class="btn btn-success" onclick="exportCSV('admin')">
+          <span class="material-icons-round">download</span> Export Master CSV
+        </button>
+      </div>
+    </div>
+    <div id="adminGrid" class="card-grid"></div>
+  </div>
+
+  <!-- ========== TAB 4: ALUMNI DIRECTORY ========== -->
+  <div id="dirTab" class="tab-panel card" style="display:none;">
+    <div class="grid" style="margin-bottom:18px;">
+      <div class="input-box"><label>Search Name / Company / City</label><input id="fSearch" placeholder="Instant search..." oninput="renderDirectory()"></div>
+      <div class="input-box">
+        <label>Department</label>
+        <select id="fDept" onchange="renderDirectory()">
+          <option value="">All Departments</option>
+          <option>CSE</option><option>CSE-AIML</option><option>IT</option>
+          <option>ECE</option><option>EE</option><option>CE</option>
+          <option>BBA</option><option>BCA</option><option>MBA</option><option>MCA</option><option>BHMCT</option>
+        </select>
+      </div>
+      <div class="input-box"><label>Batch (Passing Out Year e.g., 2022)</label><input id="fBatch" placeholder="Type batch/year..." oninput="renderDirectory()"></div>
+    </div>
+    <div id="directoryGrid" class="card-grid"></div>
+  </div>
+
+  <!-- ========== TAB 5: JOBS & REFERRALS ========== -->
+  <div id="jobsTab" class="tab-panel card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+      <h3 style="color:var(--navy);">Jobs &amp; Internship Referrals</h3>
+      <button type="button" class="btn btn-primary" onclick="toggleJobForm()">+ Post an Opening</button>
+    </div>
+    <form id="jobForm" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:20px;" onsubmit="handlePostJob(event)">
+      <div class="grid" style="margin-bottom:12px;">
+        <div class="input-box"><label>Job Role *</label><input id="jTitle" required></div>
+        <div class="input-box"><label>Company *</label><input id="jCompany" required></div>
+        <div class="input-box"><label>Location *</label><input id="jLoc" required></div>
+        <div class="input-box"><label>Type</label><select id="jType"><option>Full-Time</option><option>Internship</option><option>Referral</option></select></div>
+        <div class="input-box"><label>Apply Link / Email *</label><input id="jLink" required></div>
+      </div>
+      <div class="input-box" style="margin-bottom:12px;"><label>Description</label><textarea id="jDesc" rows="2"></textarea></div>
+      <button id="btnPostJob" type="submit" class="btn btn-success">Publish Opening</button>
+    </form>
+    <div id="jobsGrid" class="card-grid"></div>
+  </div>
+
+  <!-- ========== TAB 6: UPDATE PROFILE (APPROVED MEMBERS) ========== -->
+  <div id="careerTab" class="tab-panel card" style="display:none;">
+    <h3 style="color:var(--navy); margin-bottom:16px;">Update Contact, Address &amp; Career Details</h3>
+    <form onsubmit="handleUpdateCareer(event)">
+      <div class="grid" style="margin-bottom:16px;">
+        <div class="input-box"><label>Mobile / WhatsApp No.</label><input id="cPhone" maxlength="10"></div>
+        <div class="input-box">
+          <label>Blood Group</label>
+          <select id="cBlood">
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+        <div class="input-box span-full"><label>Permanent Address</label><textarea id="cAddress" rows="2"></textarea></div>
+        <div class="input-box"><label>Current Organization</label><input id="cCompany"></div>
+        <div class="input-box"><label>Designation</label><input id="cDesig"></div>
+        <div class="input-box"><label>Current City</label><input id="cCity"></div>
+        <div class="input-box"><label>LinkedIn URL</label><input type="url" id="cLinkedin"></div>
+      </div>
+      <button id="btnSaveCareer" type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== GMAIL OTP PASSWORD MODAL ==================== -->
+<div id="otpModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="color:var(--navy); margin-bottom:4px;">Change / Reset Password</h3>
+    <p id="otpModalSub" style="font-size:12.5px; color:var(--muted); margin-bottom:16px;"></p>
+    <div class="input-box" style="margin-bottom:12px;">
+      <label>Registered Gmail Address</label>
+      <div style="display:flex; gap:8px;">
+        <input type="email" id="otpEmail" placeholder="yourname@gmail.com">
+        <button id="btnSendResetOtp" type="button" class="btn btn-light" style="white-space:nowrap;" onclick="sendResetOtp()">Send OTP</button>
+      </div>
+    </div>
+    <div class="input-box" style="margin-bottom:12px;"><label>6-Digit Gmail OTP</label><input id="otpCode" maxlength="6" placeholder="Enter OTP"></div>
+    <div class="input-box" style="margin-bottom:18px;"><label>New Password (min 6 characters)</label><input type="password" id="otpNewPass" minlength="6" placeholder="Enter new password"></div>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button type="button" class="btn btn-light" onclick="closeOtpModal()">Cancel</button>
+      <button type="button" id="btnVerifyReset" class="btn btn-primary" onclick="confirmResetPassword()">Verify OTP &amp; Update</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycby8PSsDoovQblaAo45MS1Ga_f6tAzMM5OAAn1zJOi0hLemKn_LgDFQudMruoctLGLQc/exec";
+
+  (function initApiBridge() {
+    if (typeof google !== "undefined" && google.script && google.script.run) return;
+
+    var METHODS = [
+      "sendGmailOtp", "verifyOtpAndResetPassword", "registerAlumniWithOtp",
+      "loginUser", "getPortalBundle", "submitMembershipApplication",
+      "updateMemberProfile", "accountsDecision", "adminDecision", "postJob"
+    ];
+
+    function createRunner(onSuccess, onFailure) {
+      var runner = {
+        withSuccessHandler: function(fn) { return createRunner(fn, onFailure); },
+        withFailureHandler: function(fn) { return createRunner(onSuccess, fn); }
+      };
+      METHODS.forEach(function(name) {
+        runner[name] = function() {
+          var args = Array.prototype.slice.call(arguments);
+          fetch(GAS_API_URL, {
+            method: "POST",
+            mode: "cors",
+            credentials: "omit",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: name, args: args })
+          })
+          .then(function(res) {
+            if (!res.ok) throw new Error("Server error (" + res.status + ")");
+            return res.json();
+          })
+          .then(function(json) {
+            if (json && json.ok) {
+              if (onSuccess) onSuccess(json.data);
+            } else {
+              var msg = (json && json.error) ? json.error : "Unexpected server response.";
+              if (onFailure) onFailure(new Error(msg));
+              else showToast(msg);
+            }
+          })
+          .catch(function(err) {
+            if (onFailure) onFailure(err);
+            else showToast("Network error: " + err.message);
+          });
+        };
+      });
+      return runner;
+    }
+
+    window.google = { script: { run: createRunner(null, null) } };
+  })();
+  var FALLBACK_LOGO = "https://www.sittechno.org/img/siliguri-institute-of-technology-logo.png";
+  var selectedRole = "Alumni";
+  var otpTargetRole = "Alumni";
+  var state = { profile: null, sitLogoDataUrl: "", cardPhotoDataUrl: "", authSignDataUrl: "", paymentConfig: null, directory: [], jobs: [], allApplications: [] };
+
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = String(msg || "");
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(function() { t.style.display = "none"; }, 4000);
+  }
+
+  window.onerror = function(message) {
+    showToast("App Notice: " + message);
+  };
+
+  function safeSetSession(obj) {
+    try { sessionStorage.setItem("sit_alums_sess", JSON.stringify(obj)); } catch (e) {}
+  }
+  function safeGetSession() {
+    try {
+      var raw = sessionStorage.getItem("sit_alums_sess");
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function safeClearSession() {
+    try { sessionStorage.removeItem("sit_alums_sess"); } catch (e) {}
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function(m) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+    });
+  }
+
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function() { showToast("Copied: " + txt); });
+    } else {
+      showToast("Copy: " + txt);
+    }
+  }
+
+  // ===== AUTH SCREEN ROLE SWITCHER =====
+  function selectLoginRole(role) {
+    selectedRole = role;
+    var pills = document.querySelectorAll("#rolePillsBar .role-pill");
+    for (var i = 0; i < pills.length; i++) {
+      if (pills[i].getAttribute("data-role") === role) pills[i].classList.add("active");
+      else pills[i].classList.remove("active");
+    }
+    toggleSignup(false);
+
+    var isAlumni = (role === "Alumni");
+    var label = (role === "Accounts") ? "Account Officer" : role;
+    document.getElementById("loginEmailLabel").textContent = isAlumni ? "Alumni Gmail Address" : (label + " Registered Email");
+    document.getElementById("loginEmail").placeholder = isAlumni ? "yourname@gmail.com" : "Registered staff Gmail";
+    document.getElementById("btnLogin").textContent = "Login as " + label;
+    document.getElementById("showSignupLink").style.display = isAlumni ? "inline-block" : "none";
+    document.getElementById("staffNotice").style.display = isAlumni ? "none" : "block";
+  }
+
+  function toggleSignup(show) {
+    document.getElementById("loginBox").style.display = show ? "none" : "block";
+    document.getElementById("signupBox").style.display = show ? "block" : "none";
+  }
+function populatePassingYears() {
+  var sel = document.getElementById("mBatch");
+  if (!sel) return;
+  var currentYear = new Date().getFullYear();
+  var html = '<option value="">Select Passing Out Year...</option>';
+  for (var y = currentYear; y >= 2000; y--) {
+    html += '<option value="' + y + '">' + y + '</option>';
+  }
+  sel.innerHTML = html;
+}
+  // Wire Auth screen event listeners cleanly
+  document.addEventListener("DOMContentLoaded", function() {
+    populatePassingYears();
+    var pills = document.querySelectorAll("#rolePillsBar .role-pill");
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].addEventListener("click", function() {
+        selectLoginRole(this.getAttribute("data-role"));
+      });
+    }
+
+    document.getElementById("loginFormEl").addEventListener("submit", handleLogin);
+    document.getElementById("signupFormEl").addEventListener("submit", handleAlumniSignup);
+    document.getElementById("btnForgotPwdLink").addEventListener("click", function() { openOtpModal(selectedRole, ""); });
+    document.getElementById("showSignupLink").addEventListener("click", function() { toggleSignup(true); });
+    document.getElementById("btnBackToLogin").addEventListener("click", function() { toggleSignup(false); });
+    document.getElementById("btnSendSignupOtp").addEventListener("click", sendSignupOtp);
+
+    var saved = safeGetSession();
+    if (saved && saved.role && saved.email) {
+      loadPortal(saved.role, saved.email);
+    }
+  });
+
+  function sendSignupOtp() {
+    var email = document.getElementById("regEmail").value.trim();
+    var btn = document.getElementById("btnSendSignupOtp");
+    btn.disabled = true; btn.textContent = "Sending...";
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = "Resend OTP";
+        showToast(res.message);
+      })
+      .withFailureHandler(function(e) {
+        btn.disabled = false; btn.textContent = "Send OTP";
+        showToast(e.message);
+      })
+      .sendGmailOtp("SIGNUP", "Alumni", email);
+  }
+
+  function handleAlumniSignup(e) {
+    e.preventDefault();
+    var btn = document.getElementById("btnReg");
+    btn.disabled = true; btn.textContent = "Verifying...";
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = "Verify Gmail & Create Account";
+        showToast(res.message);
+        if (res.success) { e.target.reset(); toggleSignup(false); }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = "Verify Gmail & Create Account";
+        showToast(err.message);
+      })
+      .registerAlumniWithOtp({
+        name: document.getElementById("regName").value,
+        email: document.getElementById("regEmail").value,
+        otp: document.getElementById("regOtp").value,
+        password: document.getElementById("regPass").value
+      });
+  }
+
+  function openOtpModal(role, prefill) {
+    otpTargetRole = role;
+    document.getElementById("otpModalSub").textContent = "Gmail OTP verification for " + (role === "Accounts" ? "Account Officer" : role) + " account.";
+    var em = document.getElementById("otpEmail");
+    em.value = prefill || "";
+    em.readOnly = !!prefill;
+    document.getElementById("otpCode").value = "";
+    document.getElementById("otpNewPass").value = "";
+    document.getElementById("otpModal").style.display = "flex";
+  }
+
+  function closeOtpModal() {
+    document.getElementById("otpModal").style.display = "none";
+  }
+
+  function sendResetOtp() {
+    var email = document.getElementById("otpEmail").value.trim();
+    var btn = document.getElementById("btnSendResetOtp");
+    btn.disabled = true; btn.textContent = "Sending...";
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = "Resend OTP";
+        showToast(res.message);
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = "Send OTP";
+        showToast(err.message);
+      })
+      .sendGmailOtp("RESET_PWD", otpTargetRole, email);
+  }
+
+  function confirmResetPassword() {
+    var btn = document.getElementById("btnVerifyReset");
+    btn.disabled = true; btn.textContent = "Updating...";
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = "Verify OTP & Update";
+        showToast(res.message);
+        if (res.success) closeOtpModal();
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = "Verify OTP & Update";
+        showToast(err.message);
+      })
+      .verifyOtpAndResetPassword(
+        otpTargetRole,
+        document.getElementById("otpEmail").value.trim(),
+        document.getElementById("otpCode").value.trim(),
+        document.getElementById("otpNewPass").value
+      );
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    var btn = document.getElementById("btnLogin");
+    var orig = btn.textContent;
+    btn.disabled = true; btn.textContent = "Signing in...";
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = orig;
+        if (!res.success) return showToast(res.message);
+        safeSetSession({ role: res.user.role, email: res.user.email });
+        loadPortal(res.user.role, res.user.email);
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = orig;
+        showToast(err.message);
+      })
+      .loginUser(selectedRole, document.getElementById("loginEmail").value, document.getElementById("loginPass").value);
+  }
+
+  function logout() {
+    safeClearSession();
+    document.getElementById("portalView").style.display = "none";
+    document.getElementById("authView").style.display = "block";
+    document.getElementById("loginPass").value = "";
+  }
+
+  function loadPortal(role, email) {
+    google.script.run
+      .withSuccessHandler(function(bundle) {
+        if (bundle.error) { showToast(bundle.error); return logout(); }
+        state = bundle;
+        document.getElementById("authView").style.display = "none";
+        document.getElementById("portalView").style.display = "block";
+        hydratePortal();
+      })
+      .withFailureHandler(function(e) { showToast(e.message); })
+      .getPortalBundle(role, email);
+  }
+
+  function openTab(tabId, btn) {
+    var panels = document.querySelectorAll(".tab-panel");
+    for (var i = 0; i < panels.length; i++) panels[i].style.display = "none";
+    var btns = document.querySelectorAll(".tab-btn");
+    for (var j = 0; j < btns.length; j++) btns[j].classList.remove("active");
+    document.getElementById(tabId).style.display = "block";
+    if (btn) btn.classList.add("active");
+  }
+
+  function hydratePortal() {
+    var p = state.profile;
+    document.getElementById("portalTopLogo").src = state.sitLogoDataUrl || FALLBACK_LOGO;
+    document.getElementById("welcomeText").textContent = "Welcome, " + p.name;
+
+    var tabs = [];
+    if (p.role === "Alumni") {
+      if (p.appStatus === "Approved") {
+        document.getElementById("subStatus").textContent = "Lifetime Member • ID: " + p.membershipNo + " • " + p.dept + " (Batch " + p.batch + ")";
+        tabs = [
+          { id: "membershipTab", icon: "card_membership", label: "Lifetime Membership Card" },
+          { id: "dirTab", icon: "groups", label: "Alumni Directory" },
+          { id: "jobsTab", icon: "work", label: "Jobs & Referrals" },
+          { id: "careerTab", icon: "edit", label: "Update Profile" }
+        ];
+        fillCareerForm();
+      } else {
+        document.getElementById("subStatus").textContent = "Application ID: " + p.id + " • " + friendlyStatus(p.appStatus);
+        tabs = [{ id: "membershipTab", icon: "how_to_reg", label: "Lifetime Membership Registration" }];
+      }
+      renderAlumniMembershipView();
+    } else if (p.role === "Accounts") {
+      document.getElementById("subStatus").textContent = "Account Officer Portal • " + p.email;
+      tabs = [{ id: "accountsTab", icon: "account_balance_wallet", label: "Payment Verification Queue" }];
+      renderAccountsQueue();
+    } else if (p.role === "Admin") {
+      document.getElementById("subStatus").textContent = "Admin Portal • " + p.email;
+      tabs = [
+        { id: "adminTab", icon: "verified_user", label: "Membership Approvals" },
+        { id: "dirTab", icon: "groups", label: "Lifetime Members Directory" },
+        { id: "jobsTab", icon: "work", label: "Jobs Board" }
+      ];
+      renderAdminQueue();
+    }
+
+    var tabHtml = "";
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i];
+      tabHtml += '<button type="button" class="tab-btn ' + (i === 0 ? 'active' : '') + '" onclick="openTab(\'' + t.id + '\', this)">'
+        + '<span class="material-icons-round" style="font-size:18px;">' + t.icon + '</span> ' + t.label + '</button>';
+    }
+    document.getElementById("portalTabs").innerHTML = tabHtml;
+
+    var panels = document.querySelectorAll(".tab-panel");
+    for (var k = 0; k < panels.length; k++) panels[k].style.display = "none";
+    document.getElementById(tabs[0].id).style.display = "block";
+
+    renderDirectory();
+    renderJobs();
+  }
+
+  function friendlyStatus(st) {
+    var map = {
+      Not_Submitted: "Application Not Submitted",
+      Pending_Accounts: "Application Submitted — Pending Verification",
+      Rejected_Accounts: "Rejected by Account Section",
+      Pending_Admin: "Approved by Accounts — Pending Verification from Admin",
+      Rejected_Admin: "Rejected by Admin",
+      Approved: "Approved — Lifetime Member"
+    };
+    return map[st] || st;
+  }
+
+  function renderAlumniMembershipView() {
+    var p = state.profile;
+    var regBox = document.getElementById("regFormContainer");
+    var trackBox = document.getElementById("statusTrackerContainer");
+    var cardBox = document.getElementById("approvedCardContainer");
+
+    regBox.style.display = "none";
+    trackBox.style.display = "none";
+    cardBox.style.display = "none";
+
+    document.getElementById("mName").value = p.name || "";
+    document.getElementById("mDept").value = p.dept || "";
+    document.getElementById("mCourseDuration").value = p.courseDuration || "";
+    document.getElementById("mBatch").value = p.batch || "";
+    document.getElementById("mRoll").value = p.rollNo || "";
+    document.getElementById("mPhone").value = p.phone || "";
+    document.getElementById("mBlood").value = p.bloodGroup || "";
+    document.getElementById("mAddress").value = p.permanentAddress || "";
+    document.getElementById("mCompany").value = p.company || "";
+    document.getElementById("mDesig").value = p.designation || "";
+    document.getElementById("mCity").value = p.city || "";
+    document.getElementById("mLinkedin").value = p.linkedin || "";
+    document.getElementById("mUtr").value = p.utrNo || "";
+    document.getElementById("mPayDate").value = new Date().toISOString().split("T")[0];
+    document.getElementById("mPhotoExisting").style.display = p.photoFileId ? "block" : "none";
+
+    if (p.appStatus === "Not_Submitted") {
+      regBox.style.display = "block";
+      document.getElementById("rejectionAlert").style.display = "none";
+      backToStep1();
+      renderPaymentQr();
+      return;
+    }
+
+    if (p.appStatus === "Approved") {
+      cardBox.style.display = "block";
+      renderLifetimeCard();
+      return;
+    }
+
+    trackBox.style.display = "block";
+    var s1 = document.getElementById("stepSubmitted");
+    var s2 = document.getElementById("stepAccounts");
+    var s3 = document.getElementById("stepAdmin");
+    s1.className = "step-item done";
+    s2.className = "step-item";
+    s3.className = "step-item";
+
+    document.getElementById("stepSubMeta").textContent = "UTR: " + p.utrNo + " (₹500)";
+    document.getElementById("resubmitActionBox").style.display = "none";
+    var badge = document.getElementById("statusMainBadge");
+
+    if (p.appStatus === "Pending_Accounts") {
+      document.getElementById("statusHeadline").textContent = "Application Submitted — Pending Verification";
+      document.getElementById("statusDescription").textContent = "Your Lifetime Membership form and ₹500 payment proof have been received. The Account Officer will verify your UTR with bank records shortly.";
+      badge.className = "badge badge-wait"; badge.textContent = "Pending Account Section";
+      s2.className = "step-item active";
+      document.getElementById("stepAccMeta").textContent = "In Review by Account Officer";
+      document.getElementById("stepAdmMeta").textContent = "Waiting for Accounts approval";
+    } else if (p.appStatus === "Pending_Admin") {
+      document.getElementById("statusHeadline").textContent = "Approved by Accounts — Pending Verification from Admin";
+      document.getElementById("statusDescription").textContent = "Your ₹500 payment has been verified by the Account Section. Your application is now pending final verification from the Admin.";
+      badge.className = "badge badge-blue"; badge.textContent = "Pending Admin Approval";
+      s2.className = "step-item done";
+      document.getElementById("stepAccMeta").textContent = "Verified (" + p.accountsVerifiedOn + ")" + (p.accountsReceiptNo ? " • Rec: " + p.accountsReceiptNo : "");
+      s3.className = "step-item active";
+      document.getElementById("stepAdmMeta").textContent = "Pending Final Admin Approval";
+    } else if (p.appStatus === "Rejected_Accounts") {
+      document.getElementById("statusHeadline").textContent = "Application Rejected";
+      document.getElementById("statusDescription").innerHTML = "Rejected by Account Section. <b>Reason:</b> " + esc(p.accountsRemark || "Payment verification failed.");
+      badge.className = "badge badge-err"; badge.textContent = "Rejected";
+      s2.className = "step-item rejected";
+      document.getElementById("stepAccMeta").textContent = p.accountsRemark || "Rejected";
+      document.getElementById("stepAdmMeta").textContent = "Not forwarded";
+      document.getElementById("resubmitActionBox").style.display = "block";
+    } else if (p.appStatus === "Rejected_Admin") {
+      document.getElementById("statusHeadline").textContent = "Application Rejected";
+      document.getElementById("statusDescription").innerHTML = "Rejected by Admin. <b>Reason:</b> " + esc(p.adminRemark || "Profile verification failed.");
+      badge.className = "badge badge-err"; badge.textContent = "Rejected";
+      s2.className = "step-item done";
+      document.getElementById("stepAccMeta").textContent = "Verified (" + p.accountsVerifiedOn + ")";
+      s3.className = "step-item rejected";
+      document.getElementById("stepAdmMeta").textContent = p.adminRemark || "Rejected";
+      document.getElementById("resubmitActionBox").style.display = "block";
+    }
+  }
+
+  function openResubmitForm() {
+    var p = state.profile;
+    document.getElementById("statusTrackerContainer").style.display = "none";
+    document.getElementById("regFormContainer").style.display = "block";
+    var alertEl = document.getElementById("rejectionAlert");
+    alertEl.innerHTML = "<b>Previous Rejection Reason:</b> " + esc(p.accountsRemark || p.adminRemark || "Please verify your details & UTR.");
+    alertEl.style.display = "block";
+    backToStep1();
+    renderPaymentQr();
+  }
+
+  function renderPaymentQr() {
+    var wrap = document.getElementById("paymentQrWrap");
+    var box = document.getElementById("paymentQrCode");
+    box.innerHTML = "";
+    var cfg = state.paymentConfig || {};
+
+    if (cfg.qrDataUrl) {
+      wrap.style.display = "block";
+      box.innerHTML = '<img src="' + cfg.qrDataUrl + '" style="width:155px; height:155px; object-fit:contain;">';
+    } else if (cfg.upiId && typeof QRCode !== "undefined") {
+      wrap.style.display = "block";
+      var upiUri = "upi://pay?pa=" + encodeURIComponent(cfg.upiId) + "&pn=" + encodeURIComponent("SIT Alumni Association Sukna") + "&am=500&cu=INR&tn=" + encodeURIComponent("SIT Lifetime Membership");
+      new QRCode(box, { text: upiUri, width: 148, height: 148, colorDark: "#0f1c4d", colorLight: "#ffffff" });
+    } else {
+      wrap.style.display = "none";
+    }
+  }
+
+  function goToPaymentStep() {
+    var required = [
+  ["mName", "Full Name"],
+  ["mDept", "Department"],
+  ["mCourseDuration", "Course Duration"],
+  ["mBatch", "Passing Out Year"],
+  ["mRoll", "University Roll / Reg. No."],
+  ["mPhone", "Mobile Number"],
+  ["mBlood", "Blood Group"],
+  ["mAddress", "Permanent Address"],
+  ["mCity", "Current City"]
+];
+    for (var i = 0; i < required.length; i++) {
+      var el = document.getElementById(required[i][0]);
+      if (!el.value.trim()) {
+        showToast("Please fill " + required[i][1]);
+        el.focus();
+        return;
+      }
+    }
+    if (!document.getElementById("mPhoto").files[0] && !state.profile.photoFileId) {
+      showToast("Please upload your passport-size photograph.");
+      return;
+    }
+    document.getElementById("formStep1").style.display = "none";
+    document.getElementById("formStep2").style.display = "block";
+    window.scrollTo(0, 0);
+  }
+
+  function backToStep1() {
+    document.getElementById("formStep2").style.display = "none";
+    document.getElementById("formStep1").style.display = "block";
+  }
+
+  function readFileBase64(file) {
+    return new Promise(function(res, rej) {
+      var r = new FileReader();
+      r.onload = function() { res({ base64: r.result.split(",")[1], mime: file.type }); };
+      r.onerror = rej;
+      r.readAsDataURL(file);
+    });
+  }
+
+  function submitApplication() {
+    var utr = document.getElementById("mUtr").value.trim();
+    var receiptFile = document.getElementById("mReceipt").files[0];
+    if (!utr || utr.length < 6) return showToast("Please enter a valid 12-digit Transaction ID / UTR Number.");
+    if (!receiptFile && !state.profile.paymentReceiptUrl) return showToast("Please upload your payment receipt screenshot.");
+
+    var photoFile = document.getElementById("mPhoto").files[0];
+    if (photoFile && photoFile.size > 1.5 * 1024 * 1024) return showToast("Photo must be under 1.5 MB.");
+    if (receiptFile && receiptFile.size > 2 * 1024 * 1024) return showToast("Receipt file must be under 2 MB.");
+
+    var btn = document.getElementById("btnSubmitApp");
+    btn.disabled = true; btn.textContent = "Uploading & Submitting...";
+
+    var payload = {
+      email: state.profile.email,
+      name: document.getElementById("mName").value,
+      dept: document.getElementById("mDept").value,
+      courseDuration: document.getElementById("mCourseDuration").value,
+      batch: document.getElementById("mBatch").value,
+      rollNo: document.getElementById("mRoll").value,
+      phone: document.getElementById("mPhone").value,
+      bloodGroup: document.getElementById("mBlood").value,
+      permanentAddress: document.getElementById("mAddress").value,
+      company: document.getElementById("mCompany").value,
+      designation: document.getElementById("mDesig").value,
+      city: document.getElementById("mCity").value,
+      linkedin: document.getElementById("mLinkedin").value,
+      utrNo: utr,
+      paymentDate: document.getElementById("mPayDate").value
+    };
+
+    var p1 = photoFile ? readFileBase64(photoFile) : Promise.resolve(null);
+    var p2 = receiptFile ? readFileBase64(receiptFile) : Promise.resolve(null);
+
+    Promise.all([p1, p2]).then(function(files) {
+      if (files[0]) { payload.photoBase64 = files[0].base64; payload.photoMime = files[0].mime; }
+      if (files[1]) { payload.receiptBase64 = files[1].base64; payload.receiptMime = files[1].mime; }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = "Submit Lifetime Membership Application";
+          showToast(res.message);
+          if (res.success) loadPortal("Alumni", state.profile.email);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.textContent = "Submit Lifetime Membership Application";
+          showToast(err.message);
+        })
+        .submitMembershipApplication(payload);
+    }).catch(function(err) {
+      btn.disabled = false; btn.textContent = "Submit Lifetime Membership Application";
+      showToast("File read error: " + err.message);
+    });
+  }
+
+  // ===== LIFETIME MEMBERSHIP CARD =====
+  function renderLifetimeCard() {
+    var p = state.profile;
+    document.getElementById("lmLogo").src = state.sitLogoDataUrl || FALLBACK_LOGO;
+    document.getElementById("lmPhoto").src = state.cardPhotoDataUrl || p.photoUrl || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(p.name));
+    document.getElementById("lmBlood").textContent = "Blood: " + (p.bloodGroup || "N/A");
+    document.getElementById("lmName").textContent = p.name;
+    document.getElementById("lmMemId").textContent = p.membershipNo;
+    document.getElementById("lmDept").textContent = p.dept;
+    document.getElementById("lmBatch").textContent = p.batch;
+    document.getElementById("lmPhone").textContent = p.phone;
+    document.getElementById("lmOrg").textContent = p.company ? ((p.designation ? p.designation + ", " : "") + p.company) : "SIT Alumnus";
+    document.getElementById("lmAddr").textContent = p.permanentAddress || p.city || "-";
+    document.getElementById("lmApprovedDate").innerHTML = "Issued: <b>" + esc(p.adminApprovedOn) + "</b>";
+
+    var signEl = document.getElementById("lmSignImg");
+    if (state.authSignDataUrl) {
+      signEl.src = state.authSignDataUrl;
+      signEl.style.display = "block";
+    } else {
+      signEl.style.display = "none";
+    }
+
+    var qrEl = document.getElementById("lmQrBox");
+    qrEl.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(qrEl, {
+        text: "SIT ALUMS LIFETIME MEMBER\nID: " + p.membershipNo + "\nName: " + p.name + "\nDept: " + p.dept + "\nBatch: " + p.batch + "\nBlood: " + p.bloodGroup,
+        width: 82, height: 82, colorDark: "#0f1c4d", colorLight: "#ffffff"
+      });
+    }
+  }
+
+  function downloadCardPng() {
+    var btn = document.getElementById("btnDownloadPng");
+    if (typeof html2canvas === "undefined") {
+      return showToast("Use Print / Save as PDF to save your card.");
+    }
+    btn.disabled = true; btn.textContent = "Generating PNG...";
+    html2canvas(document.getElementById("membershipCardCapture"), { scale: 2.5, useCORS: true, backgroundColor: "#ffffff" })
+      .then(function(canvas) {
+        var link = document.createElement("a");
+        link.download = "SIT_Lifetime_Member_" + state.profile.membershipNo + ".png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      })
+      .catch(function() {
+        showToast("Could not export PNG; please use Print / Save as PDF.");
+      })
+      .finally(function() {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-icons-round">download</span> Download Card (High-Res PNG)';
+      });
+  }
+
+  // ===== ACCOUNT OFFICER QUEUE =====
+  function renderAccountsQueue() {
+    var all = state.allApplications.filter(function(a) { return a.appStatus !== "Not_Submitted"; });
+    var pending = all.filter(function(a) { return a.appStatus === "Pending_Accounts"; }).length;
+    var approved = all.filter(function(a) { return a.appStatus === "Pending_Admin" || a.appStatus === "Approved"; }).length;
+    document.getElementById("accStats").textContent = "Pending Review: " + pending + " | Verified by Accounts: " + approved + " | Total Submitted: " + all.length;
+
+    var f = document.getElementById("accFilter").value;
+    var list = all.filter(function(a) {
+      if (f === "ALL") return true;
+      if (f === "APPROVED_BY_ACC") return a.appStatus === "Pending_Admin" || a.appStatus === "Approved";
+      return a.appStatus === f;
+    });
+
+    var grid = document.getElementById("accountsGrid");
+    if (!list.length) {
+      grid.innerHTML = '<p style="color:var(--muted); font-size:13px;">No applications in this filter.</p>';
+      return;
+    }
+
+    var html = "";
+    for (var idx = 0; idx < list.length; idx++) {
+      var a = list[idx];
+      var controls = "";
+      if (a.appStatus === "Pending_Accounts") {
+        controls = '<div class="input-box"><label>Official Receipt No. (Optional)</label><input id="accRec_' + idx + '" placeholder="e.g., SIT/ACC/2026/01"></div>'
+          + '<div class="input-box"><label>Remark / Rejection Reason</label><input id="accRem_' + idx + '" placeholder="Verified with bank / UTR mismatch..."></div>'
+          + '<div style="display:flex; gap:8px;">'
+          + '<button type="button" class="btn btn-success" style="flex:1; padding:8px; font-size:12px;" onclick="runAccountsDecision(\'' + esc(a.email) + '\', \'APPROVE\', \'accRec_' + idx + '\', \'accRem_' + idx + '\')">Approve &amp; Send to Admin</button>'
+          + '<button type="button" class="btn btn-danger" style="flex:1; padding:8px; font-size:12px;" onclick="runAccountsDecision(\'' + esc(a.email) + '\', \'REJECT\', \'accRec_' + idx + '\', \'accRem_' + idx + '\')">Reject</button>'
+          + '</div>';
+      } else {
+        controls = '<div style="font-size:12px; color:#475569;">Receipt: <b>' + esc(a.accountsReceiptNo || "N/A") + '</b> • Note: ' + esc(a.accountsRemark || "-") + '</div>';
+      }
+
+      html += '<div class="item-card">'
+        + '<div style="display:flex; justify-content:space-between; gap:8px;">'
+        + '<div><b>' + esc(a.name) + '</b> <span style="font-size:11px; color:var(--muted);">(' + esc(a.id) + ')</span><br>'
+        + '<span style="font-size:12px; color:var(--muted);">' + esc(a.dept) + ' • Batch ' + esc(a.batch) + ' • ' + esc(a.phone) + '</span></div>'
+        + '<span class="badge ' + statusBadge(a.appStatus) + '">' + esc(shortStatus(a.appStatus)) + '</span>'
+        + '</div>'
+        + '<div style="font-size:12.5px; background:#fff; padding:10px 12px; border-radius:10px; border:1px solid var(--border);">'
+        + '<b>Amount:</b> ₹' + esc(a.paymentAmount) + ' | <b>Date:</b> ' + esc(a.paymentDate) + '<br>'
+        + '<b>UTR / Txn ID:</b> <span style="color:var(--navy); font-weight:700;">' + esc(a.utrNo) + '</span><br>'
+        + '<a href="' + esc(a.paymentReceiptUrl) + '" target="_blank" style="color:var(--success); font-weight:600; display:inline-block; margin-top:4px;">📄 View Payment Screenshot ↗</a>'
+        + '</div>'
+        + controls
+        + '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function runAccountsDecision(targetEmail, action, recId, remId) {
+    var recNo = document.getElementById(recId).value.trim();
+    var remark = document.getElementById(remId).value.trim();
+    if (action === "REJECT" && !remark) return showToast("Please enter a rejection reason for the applicant.");
+    google.script.run.withSuccessHandler(function(res) {
+      showToast(res.message);
+      if (res.success) loadPortal("Accounts", state.profile.email);
+    }).accountsDecision(state.profile.email, targetEmail, action, recNo, remark);
+  }
+
+  // ===== ADMIN QUEUE =====
+  function renderAdminQueue() {
+    var all = state.allApplications;
+    var pendingAdm = all.filter(function(a) { return a.appStatus === "Pending_Admin"; }).length;
+    var approved = all.filter(function(a) { return a.appStatus === "Approved"; }).length;
+    document.getElementById("admStats").textContent = "Ready for Admin Approval: " + pendingAdm + " | Approved Lifetime Members: " + approved + " | Total Registered: " + all.length;
+
+    var f = document.getElementById("admFilter").value;
+    var list = all.filter(function(a) {
+      if (f === "ALL") return true;
+      if (f === "REJECTED") return a.appStatus === "Rejected_Accounts" || a.appStatus === "Rejected_Admin";
+      return a.appStatus === f;
+    });
+
+    var grid = document.getElementById("adminGrid");
+    if (!list.length) {
+      grid.innerHTML = '<p style="color:var(--muted); font-size:13px;">No applications found in this filter.</p>';
+      return;
+    }
+
+    var html = "";
+    for (var idx = 0; idx < list.length; idx++) {
+      var a = list[idx];
+      var imgUrl = a.photoUrl || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(a.name));
+      var bloodTag = a.bloodGroup ? '<span class="badge badge-blood" style="margin-left:4px;">' + esc(a.bloodGroup) + '</span>' : "";
+      var recTag = a.accountsReceiptNo ? (' • <b>Rec:</b> ' + esc(a.accountsReceiptNo)) : "";
+      var receiptLink = a.paymentReceiptUrl ? (' • <a href="' + esc(a.paymentReceiptUrl) + '" target="_blank" style="color:var(--navy-mid); font-weight:600;">Receipt ↗</a>') : "";
+
+      var actionHtml = "";
+      if (a.appStatus === "Pending_Admin") {
+        actionHtml = '<div class="input-box"><label>Admin Remark (required if rejecting)</label><input id="admRem_' + idx + '" placeholder="Verified / Rejection reason..."></div>'
+          + '<div style="display:flex; gap:8px;">'
+          + '<button type="button" class="btn btn-success" style="flex:1; padding:8px; font-size:12px;" onclick="runAdminDecision(\'' + esc(a.email) + '\', \'APPROVE\', \'admRem_' + idx + '\')">Approve Lifetime Member</button>'
+          + '<button type="button" class="btn btn-danger" style="flex:1; padding:8px; font-size:12px;" onclick="runAdminDecision(\'' + esc(a.email) + '\', \'REJECT\', \'admRem_' + idx + '\')">Reject</button>'
+          + '</div>';
+      } else if (a.membershipNo) {
+        actionHtml = '<div style="font-size:12.5px; color:var(--success); font-weight:700;">Lifetime Member ID: ' + esc(a.membershipNo) + '</div>';
+      }
+
+      html += '<div class="item-card">'
+        + '<div style="display:flex; gap:12px; align-items:center;">'
+        + '<img class="avatar" src="' + esc(imgUrl) + '">'
+        + '<div style="flex:1;"><b style="color:var(--navy);">' + esc(a.name) + '</b>' + bloodTag + '<br>'
+        + '<span style="font-size:12px; color:var(--muted);">' + esc(a.dept) + ' • Batch ' + esc(a.batch) + (a.courseDuration ? ' (' + esc(a.courseDuration) + ')' : '') + ' • Roll: ' + esc(a.rollNo) + '</span><br>'
+        + '<span class="badge ' + statusBadge(a.appStatus) + '" style="margin-top:3px;">' + esc(shortStatus(a.appStatus)) + '</span></div>'
+        + '</div>'
+        + '<div style="font-size:12px; color:#334155; line-height:1.55;">'
+        + '<b>Email:</b> ' + esc(a.email) + ' | <b>Ph:</b> ' + esc(a.phone) + '<br>'
+        + '<b>Work:</b> ' + esc(a.designation || "-") + ' at ' + esc(a.company || "-") + ' (' + esc(a.city || "-") + ')<br>'
+        + '<b>Permanent Address:</b> ' + esc(a.permanentAddress || "-") + '<br>'
+        + '<b>UTR:</b> ' + esc(a.utrNo || "N/A") + recTag + receiptLink
+        + '</div>'
+        + actionHtml
+        + '</div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function runAdminDecision(targetEmail, action, remId) {
+    var remark = document.getElementById(remId).value.trim();
+    if (action === "REJECT" && !remark) return showToast("Please enter a rejection reason.");
+    google.script.run.withSuccessHandler(function(res) {
+      showToast(res.message);
+      if (res.success) loadPortal("Admin", state.profile.email);
+    }).adminDecision(state.profile.email, targetEmail, action, remark);
+  }
+
+  function statusBadge(st) {
+    if (st === "Approved") return "badge-ok";
+    if (st === "Pending_Admin") return "badge-blue";
+    if (String(st).indexOf("Rejected") === 0) return "badge-err";
+    return "badge-wait";
+  }
+
+  function shortStatus(st) {
+    var m = { Not_Submitted: "Not Submitted", Pending_Accounts: "Pending Accounts", Pending_Admin: "Accounts Approved", Rejected_Accounts: "Rejected (Accounts)", Rejected_Admin: "Rejected (Admin)", Approved: "Lifetime Member" };
+    return m[st] || st;
+  }
+
+  // ===== DIRECTORY, JOBS & PROFILE UPDATE =====
+  function renderDirectory() {
+    var sEl = document.getElementById("fSearch");
+    var dEl = document.getElementById("fDept");
+    var bEl = document.getElementById("fBatch");
+    var q = sEl ? sEl.value.toLowerCase() : "";
+    var dept = dEl ? dEl.value : "";
+    var batch = bEl ? bEl.value.trim().toLowerCase() : "";
+
+    var list = state.directory.filter(function(a) {
+      var mQ = !q || [a.name, a.company, a.city, a.designation].join(" ").toLowerCase().indexOf(q) !== -1;
+      var mD = !dept || a.dept === dept;
+      var mB = !batch || String(a.batch || "").toLowerCase().indexOf(batch) !== -1;
+      return mQ && mD && mB;
+    });
+
+    var el = document.getElementById("directoryGrid");
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = '<p style="color:var(--muted); font-size:13px;">No verified lifetime members found.</p>';
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      var img = a.photoUrl || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(a.name));
+      var blood = a.bloodGroup ? '<span class="badge badge-blood" style="margin-left:4px;">' + esc(a.bloodGroup) + '</span>' : "";
+      var comp = a.company ? (' at <b>' + esc(a.company) + '</b>') : "";
+      var link = a.linkedin ? ('<a href="' + esc(a.linkedin) + '" target="_blank" style="font-size:12.5px; color:var(--navy-mid); font-weight:600;">LinkedIn Profile ↗</a>') : "";
+      html += '<div class="item-card">'
+        + '<div style="display:flex; gap:12px; align-items:center;">'
+        + '<img class="avatar" src="' + esc(img) + '">'
+        + '<div><h4 style="color:var(--navy);">' + esc(a.name) + '</h4>'
+        + '<span class="badge badge-blue">' + esc(a.dept) + ' • ' + esc(a.batch) + '</span>' + blood + '</div>'
+        + '</div>'
+        + '<div style="font-size:13px; color:#334155;"><b>' + esc(a.designation || "Lifetime Member") + '</b>' + comp + '<br>'
+        + '<span style="color:var(--muted);">📍 ' + esc(a.city || "-") + '</span></div>'
+        + link
+        + '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function toggleJobForm() {
+    var f = document.getElementById("jobForm");
+    f.style.display = f.style.display === "none" ? "block" : "none";
+  }
+
+  function renderJobs() {
+    var el = document.getElementById("jobsGrid");
+    if (!el) return;
+    if (!state.jobs.length) {
+      el.innerHTML = '<p style="color:var(--muted); font-size:13px;">No job openings posted yet.</p>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < state.jobs.length; i++) {
+      var j = state.jobs[i];
+      var applyHtml = String(j.applyLink || "").indexOf("http") === 0
+        ? ('<a href="' + esc(j.applyLink) + '" target="_blank" style="color:var(--success); font-weight:600;">Apply Link ↗</a>')
+        : ('<b>Contact:</b> ' + esc(j.applyLink));
+      html += '<div class="item-card">'
+        + '<div style="display:flex; justify-content:space-between; gap:8px;">'
+        + '<h4 style="color:var(--navy);">' + esc(j.title) + '</h4>'
+        + '<span class="badge badge-blue">' + esc(j.type) + '</span></div>'
+        + '<div style="font-size:13px;"><b>' + esc(j.company) + '</b> • ' + esc(j.location) + '</div>'
+        + '<p style="font-size:12.5px; color:#475569;">' + esc(j.description) + '</p>'
+        + '<div style="font-size:11.5px; color:var(--muted); margin-top:auto;">Posted by ' + esc(j.postedBy) + ' (' + esc(j.postedOn) + ')</div>'
+        + '<div style="font-size:12.5px;">' + applyHtml + '</div>'
+        + '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function handlePostJob(e) {
+    e.preventDefault();
+    var btn = document.getElementById("btnPostJob");
+    btn.disabled = true; btn.textContent = "Publishing...";
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false; btn.textContent = "Publish Opening";
+      showToast(res.message);
+      if (res.success) { e.target.reset(); toggleJobForm(); loadPortal(state.profile.role, state.profile.email); }
+    }).postJob({
+      postedBy: state.profile.name, postedEmail: state.profile.email,
+      title: document.getElementById("jTitle").value, company: document.getElementById("jCompany").value,
+      location: document.getElementById("jLoc").value, type: document.getElementById("jType").value,
+      applyLink: document.getElementById("jLink").value, description: document.getElementById("jDesc").value
+    });
+  }
+
+  function fillCareerForm() {
+    var p = state.profile;
+    document.getElementById("cPhone").value = p.phone || "";
+    document.getElementById("cBlood").value = p.bloodGroup || "O+";
+    document.getElementById("cAddress").value = p.permanentAddress || "";
+    document.getElementById("cCompany").value = p.company || "";
+    document.getElementById("cDesig").value = p.designation || "";
+    document.getElementById("cCity").value = p.city || "";
+    document.getElementById("cLinkedin").value = p.linkedin || "";
+  }
+
+  function handleUpdateCareer(e) {
+    e.preventDefault();
+    var btn = document.getElementById("btnSaveCareer");
+    btn.disabled = true; btn.textContent = "Saving...";
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false; btn.textContent = "Save Changes";
+      showToast(res.message);
+      if (res.success) loadPortal("Alumni", state.profile.email);
+    }).updateMemberProfile({
+      email: state.profile.email,
+      phone: document.getElementById("cPhone").value,
+      bloodGroup: document.getElementById("cBlood").value,
+      permanentAddress: document.getElementById("cAddress").value,
+      company: document.getElementById("cCompany").value,
+      designation: document.getElementById("cDesig").value,
+      city: document.getElementById("cCity").value,
+      linkedin: document.getElementById("cLinkedin").value
+    });
+  }
+
+  function exportCSV(mode) {
+    var headers = mode === "accounts"
+      ? ["App_ID","Name","Email","Dept","Batch","Course_Duration","Phone","UTR_No","Payment_Date","Amount_INR","Status","Accounts_Receipt_No","Accounts_Remark","Receipt_URL"]
+      : ["App_ID","Membership_No","Name","Email","Dept","Course_Duration","Batch","Roll_No","Phone","Blood_Group","Permanent_Address","Company","City","UTR_No","Status","Accounts_Receipt_No","Admin_Approved_On"];
+    var rows = state.allApplications.map(function(a) {
+      var cols = mode === "accounts"
+        ? [a.id, a.name, a.email, a.dept, a.batch, a.courseDuration, a.phone, a.utrNo, a.paymentDate, a.paymentAmount, a.appStatus, a.accountsReceiptNo, a.accountsRemark, a.paymentReceiptUrl]
+        : [a.id, a.membershipNo, a.name, a.email, a.dept, a.courseDuration, a.batch, a.rollNo, a.phone, a.bloodGroup, a.permanentAddress, a.company, a.city, a.utrNo, a.appStatus, a.accountsReceiptNo, a.adminApprovedOn];
+      return cols.map(function(v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(",");
+    });
+    var blob = new Blob([[headers.join(",")].concat(rows).join("\n")], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = mode === "accounts" ? "SIT_Alums_Accounts_Ledger.csv" : "SIT_Alums_Master_Members.csv";
+    a.click();
+  }
+</script>
+</body>
+</html>
