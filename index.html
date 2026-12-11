@@ -119,6 +119,12 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
     .modal-box { background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.22); }
+        .qr-clickable { cursor: zoom-in; transition: transform 0.15s, box-shadow 0.15s; }
+    .qr-clickable:hover { transform: scale(1.02); box-shadow: 0 6px 16px rgba(15, 28, 77, 0.14); }
+    .qr-zoom-hint { font-size: 11px; font-weight: 600; color: var(--navy-mid); margin-top: 4px; text-decoration: underline; }
+    .qr-zoom-box { background: #fff; border-radius: 16px; padding: 18px; max-width: 96vw; max-height: 94vh; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); overflow: auto; }
+    .qr-zoom-img { display: block; width: auto; height: auto; max-width: 90vw; max-height: 78vh; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; }
+
     #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 11px 22px; border-radius: 10px; font-size: 13px; font-weight: 500; display: none; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
 
     @media print {
@@ -286,10 +292,12 @@
           <h4 style="color:var(--navy); border-bottom:2px solid #e2e8f0; padding-bottom:8px; margin-bottom:16px;">Step 2 of 2: One-Time Membership Fee Payment (₹500)</h4>
 
           <div class="bank-box">
-            <div id="paymentQrWrap" style="text-align:center; background:#fff; padding:12px; border-radius:12px; border:1px solid #cbd5e1; min-width:170px;">
+                        <div id="paymentQrWrap" class="qr-clickable" onclick="openQrZoom()" title="Click me to zoom" style="text-align:center; background:#fff; padding:12px; border-radius:12px; border:1px solid #cbd5e1; min-width:170px;">
               <div id="paymentQrCode" style="display:flex; justify-content:center;"></div>
               <div style="font-size:11.5px; font-weight:700; color:var(--navy); margin-top:6px;">Scan &amp; Pay ₹500</div>
+              <div class="qr-zoom-hint">Click me to zoom</div>
             </div>
+
             <div style="flex:1; min-width:260px;">
               <div class="bank-row"><b>Membership Fee:</b> ₹500 (One-time Lifetime Payment)</div>
               <div class="bank-row"><b>Account Name:</b> SIT Alumni Association Sukna</div>
@@ -546,10 +554,21 @@
     </div>
   </div>
 </div>
+<!-- ==================== PAYMENT QR ZOOM MODAL ==================== -->
+<div id="qrZoomModal" class="modal-backdrop" onclick="if(event.target===this) closeQrZoom();">
+  <div class="qr-zoom-box">
+    <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+      <b style="color:var(--navy); font-size:14px;">Scan &amp; Pay ₹500 — SIT Alumni Association</b>
+      <button type="button" class="btn btn-light" style="padding:6px 12px; font-size:12px;" onclick="closeQrZoom()">✕ Close</button>
+    </div>
+    <img id="qrZoomImg" class="qr-zoom-img" alt="Payment QR Full Size">
+    <span style="font-size:11.5px; color:var(--muted);">Scan with GPay, PhonePe, Paytm, or any UPI app • Click outside or press Esc to close</span>
+  </div>
+</div>
 
 <script>
   // PASTE YOUR NEW APPS SCRIPT /exec URL INSIDE THE QUOTES BELOW
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbwmfl61Gd36aTCm_ej0z_b_w1RGHLkzbWyPYjIR9C0D3ENd35jKwy0pNu4NqHakmMM/exec";
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzfp1wxChmlYHOeQkQAl6eVVBGh3D2aR-i4SWA_veQ4ir8DfdWFZ2MINP9-nmh1gnuZ/exec";
 
   (function initApiBridge() {
     if (typeof google !== "undefined" && google.script && google.script.run) return;
@@ -1019,6 +1038,27 @@
       wrap.style.display = "none";
     }
   }
+  function openQrZoom() {
+    var cfg = state.paymentConfig || {};
+    var src = cfg.qrDataUrl || "";
+    if (!src) {
+      var imgEl = document.querySelector("#paymentQrCode img");
+      var canvasEl = document.querySelector("#paymentQrCode canvas");
+      if (imgEl && imgEl.src) src = imgEl.src;
+      else if (canvasEl) src = canvasEl.toDataURL("image/png");
+    }
+    if (!src) return;
+    document.getElementById("qrZoomImg").src = src;
+    document.getElementById("qrZoomModal").style.display = "flex";
+  }
+
+  function closeQrZoom() {
+    document.getElementById("qrZoomModal").style.display = "none";
+  }
+
+  document.addEventListener("keydown", function(ev) {
+    if (ev.key === "Escape") closeQrZoom();
+  });
 
   function goToPaymentStep() {
     var required = [
