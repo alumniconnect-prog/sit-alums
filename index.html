@@ -61,6 +61,11 @@
     .input-box label { font-size: 12px; font-weight: 600; color: #475569; }
     .input-box input, .input-box select, .input-box textarea { padding: 10px 13px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; background: #fff; color: var(--text); outline: none; width: 100%; }
     .input-box input:focus, .input-box select:focus, .input-box textarea:focus { border-color: var(--navy-mid); box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); }
+        .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap input { padding-right: 42px; }
+    .pwd-toggle { position: absolute; right: 10px; background: none; border: none; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 4px; }
+    .pwd-toggle:hover { color: var(--navy); }
+
 
     .btn { padding: 10px 18px; border: none; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
     .btn-primary { background: var(--navy); color: #fff; }
@@ -160,10 +165,16 @@
           <label id="loginEmailLabel">Alumni Gmail Address</label>
           <input type="email" id="loginEmail" required placeholder="yourname@gmail.com">
         </div>
-        <div class="input-box" style="margin-bottom:18px;">
+                <div class="input-box" style="margin-bottom:18px;">
           <label>Password</label>
-          <input type="password" id="loginPass" required placeholder="Enter password">
+          <div class="pwd-wrap">
+            <input type="password" id="loginPass" required placeholder="Enter password">
+            <button type="button" class="pwd-toggle" onclick="togglePwd('loginPass', this)" aria-label="Show or hide password" title="Show / Hide Password">
+              <span class="material-icons-round" style="font-size:20px;">visibility</span>
+            </button>
+          </div>
         </div>
+
         <button id="btnLogin" type="submit" class="btn btn-primary" style="width:100%; padding:12px;">Login as Alumni</button>
       </form>
 
@@ -814,20 +825,40 @@
       );
   }
 
+    function togglePwd(inputId, btn) {
+    var inp = document.getElementById(inputId);
+    if (!inp) return;
+    var isHidden = (inp.type === "password");
+    inp.type = isHidden ? "text" : "password";
+    var icon = btn.querySelector(".material-icons-round");
+    if (icon) icon.textContent = isHidden ? "visibility_off" : "visibility";
+  }
+
+  function resetLoginBtn() {
+    var btn = document.getElementById("btnLogin");
+    if (!btn) return;
+    var label = (selectedRole === "Accounts") ? "Account Officer" : selectedRole;
+    btn.disabled = false;
+    btn.textContent = "Login as " + label;
+  }
+
   function handleLogin(e) {
     e.preventDefault();
     var btn = document.getElementById("btnLogin");
-    var orig = btn.textContent;
-    btn.disabled = true; btn.textContent = "Signing in...";
+    btn.disabled = true;
+    btn.textContent = "Signing in...";
     google.script.run
       .withSuccessHandler(function(res) {
-        btn.disabled = false; btn.textContent = orig;
-        if (!res.success) return showToast(res.message);
+        if (!res.success) {
+          resetLoginBtn();
+          return showToast(res.message);
+        }
+        btn.textContent = "Loading Portal...";
         safeSetSession({ role: res.user.role, email: res.user.email });
         loadPortal(res.user.role, res.user.email);
       })
       .withFailureHandler(function(err) {
-        btn.disabled = false; btn.textContent = orig;
+        resetLoginBtn();
         showToast(err.message);
       })
       .loginUser(selectedRole, document.getElementById("loginEmail").value, document.getElementById("loginPass").value);
@@ -837,7 +868,12 @@
     safeClearSession();
     document.getElementById("portalView").style.display = "none";
     document.getElementById("authView").style.display = "block";
-    document.getElementById("loginPass").value = "";
+    var lp = document.getElementById("loginPass");
+    lp.value = "";
+    lp.type = "password";
+    var lpIcon = document.querySelector("#loginBox .pwd-toggle .material-icons-round");
+    if (lpIcon) lpIcon.textContent = "visibility";
+    resetLoginBtn();
   }
 
   function loadPortal(role, email) {
@@ -847,11 +883,16 @@
         state = bundle;
         document.getElementById("authView").style.display = "none";
         document.getElementById("portalView").style.display = "block";
+        resetLoginBtn();
         hydratePortal();
       })
-      .withFailureHandler(function(e) { showToast(e.message); })
+      .withFailureHandler(function(e) {
+        resetLoginBtn();
+        showToast(e.message);
+      })
       .getPortalBundle(role, email);
   }
+
 
   function openTab(tabId, btn) {
     var panels = document.querySelectorAll(".tab-panel");
