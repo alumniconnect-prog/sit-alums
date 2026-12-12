@@ -142,6 +142,13 @@
 <body>
 
 <div id="toast"></div>
+<div id="sessionLoader" class="container" style="display:none; text-align:center; padding-top:80px;">
+  <div class="card auth-shell" style="padding:36px 24px;">
+    <img class="auth-logo" src="https://www.sittechno.org/img/siliguri-institute-of-technology-logo.png" alt="SIT Logo" style="max-width:220px; margin-bottom:14px;">
+    <h3 style="color:var(--navy); margin-bottom:6px;">Restoring your session...</h3>
+    <p style="font-size:13px; color:var(--muted);">Loading your SIT Alums dashboard</p>
+  </div>
+</div>
 
 <!-- ==================== AUTH SCREEN ==================== -->
 <div id="authView" class="container">
@@ -649,18 +656,24 @@
     showToast("App Notice: " + message);
   };
 
-  function safeSetSession(obj) {
-    try { sessionStorage.setItem("sit_alums_sess", JSON.stringify(obj)); } catch (e) {}
+   function safeSetSession(obj) {
+    var data = JSON.stringify(obj);
+    try { localStorage.setItem("sit_alums_sess", data); } catch (e) {}
+    try { sessionStorage.setItem("sit_alums_sess", data); } catch (e) {}
   }
   function safeGetSession() {
-    try {
-      var raw = sessionStorage.getItem("sit_alums_sess");
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) { return null; }
+    var raw = null;
+    try { raw = localStorage.getItem("sit_alums_sess"); } catch (e) {}
+    if (!raw) {
+      try { raw = sessionStorage.getItem("sit_alums_sess"); } catch (e) {}
+    }
+    try { return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
   function safeClearSession() {
+    try { localStorage.removeItem("sit_alums_sess"); } catch (e) {}
     try { sessionStorage.removeItem("sit_alums_sess"); } catch (e) {}
   }
+
 
   function esc(s) {
     return String(s || "").replace(/[&<>"']/g, function(m) {
@@ -712,7 +725,7 @@
   }
 
   // Wire Auth screen event listeners cleanly
-  document.addEventListener("DOMContentLoaded", function() {
+   function initApp() {
     populatePassingYears();
 
     var pills = document.querySelectorAll("#rolePillsBar .role-pill");
@@ -721,6 +734,28 @@
         selectLoginRole(this.getAttribute("data-role"));
       });
     }
+
+    document.getElementById("loginFormEl").addEventListener("submit", handleLogin);
+    document.getElementById("signupFormEl").addEventListener("submit", handleAlumniSignup);
+    document.getElementById("btnForgotPwdLink").addEventListener("click", function() { openOtpModal(selectedRole, ""); });
+    document.getElementById("showSignupLink").addEventListener("click", function() { toggleSignup(true); });
+    document.getElementById("btnBackToLogin").addEventListener("click", function() { toggleSignup(false); });
+    document.getElementById("btnSendSignupOtp").addEventListener("click", sendSignupOtp);
+
+    var saved = safeGetSession();
+    if (saved && saved.role && saved.email) {
+      document.getElementById("authView").style.display = "none";
+      document.getElementById("sessionLoader").style.display = "block";
+      loadPortal(saved.role, saved.email);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+
 
     document.getElementById("loginFormEl").addEventListener("submit", handleLogin);
     document.getElementById("signupFormEl").addEventListener("submit", handleAlumniSignup);
@@ -864,8 +899,9 @@
       .loginUser(selectedRole, document.getElementById("loginEmail").value, document.getElementById("loginPass").value);
   }
 
-  function logout() {
+   function logout() {
     safeClearSession();
+    document.getElementById("sessionLoader").style.display = "none";
     document.getElementById("portalView").style.display = "none";
     document.getElementById("authView").style.display = "block";
     var lp = document.getElementById("loginPass");
@@ -881,17 +917,21 @@
       .withSuccessHandler(function(bundle) {
         if (bundle.error) { showToast(bundle.error); return logout(); }
         state = bundle;
+        document.getElementById("sessionLoader").style.display = "none";
         document.getElementById("authView").style.display = "none";
         document.getElementById("portalView").style.display = "block";
         resetLoginBtn();
         hydratePortal();
       })
       .withFailureHandler(function(e) {
+        document.getElementById("sessionLoader").style.display = "none";
+        document.getElementById("authView").style.display = "block";
         resetLoginBtn();
         showToast(e.message);
       })
       .getPortalBundle(role, email);
   }
+
 
 
   function openTab(tabId, btn) {
