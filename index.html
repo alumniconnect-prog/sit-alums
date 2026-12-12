@@ -597,28 +597,57 @@
   </div>
 
   <!-- ========== TAB 6: UPDATE PROFILE (APPROVED MEMBERS) ========== -->
+  
+  <!-- ========== TAB 6: UPDATE PROFILE (APPROVED MEMBERS) ========== -->
   <div id="careerTab" class="tab-panel card" style="display:none;">
-    <h3 style="color:var(--navy); margin-bottom:16px;">Update Contact, Address &amp; Career Details</h3>
+    <h3 style="color:var(--navy); margin-bottom:4px;">Update Membership Card &amp; Profile Details</h3>
+    <p style="font-size:12.5px; color:var(--muted); margin-bottom:18px;">Any changes saved here automatically update your Lifetime Membership Card, QR code, and Alumni Directory profile.</p>
+
     <form onsubmit="handleUpdateCareer(event)">
+      <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap; background:#f8fafc; border:1px solid var(--border); padding:14px 16px; border-radius:12px; margin-bottom:18px;">
+        <img id="cPhotoPreview" src="" alt="Current Photo" style="width:78px; height:92px; object-fit:cover; border-radius:10px; border:2px solid var(--navy); background:#e2e8f0;">
+        <div class="input-box" style="flex:1; min-width:220px;">
+          <label>Update Passport-Size Photograph (JPG/PNG — optional, auto-optimised)</label>
+          <input type="file" id="cPhoto" accept="image/jpeg,image/png" onchange="previewCareerPhoto(this)">
+          <span style="font-size:11.5px; color:var(--muted);">Leave empty to keep your existing photograph on the Membership Card.</span>
+        </div>
+      </div>
+
       <div class="grid" style="margin-bottom:16px;">
-        <div class="input-box"><label>Mobile / WhatsApp No.</label><input id="cPhone" maxlength="10"></div>
+        <div class="input-box"><label>Lifetime Member ID (Official — Read-Only)</label><input id="cMemId" readonly style="background:#f1f5f9; color:#64748b; cursor:not-allowed;"></div>
+        <div class="input-box"><label>Full Name *</label><input id="cName" required></div>
         <div class="input-box">
-          <label>Blood Group</label>
-          <select id="cBlood">
+          <label>Department *</label>
+          <select id="cDept" required>
+            <option value="">Select Department...</option>
+            <option>CSE</option><option>CSE-AIML</option><option>IT</option>
+            <option>ECE</option><option>EE</option><option>CE</option>
+            <option>BBA</option><option>BCA</option><option>MBA</option><option>MCA</option><option>BHMCT</option>
+          </select>
+        </div>
+        <div class="input-box">
+          <label>Passing Out Year (Batch) *</label>
+          <select id="cBatch" required>
+            <option value="">Select Passing Out Year...</option>
+          </select>
+        </div>
+        <div class="input-box"><label>Mobile / WhatsApp No. *</label><input id="cPhone" maxlength="10" required></div>
+        <div class="input-box">
+          <label>Blood Group *</label>
+          <select id="cBlood" required>
             <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
             <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
           </select>
         </div>
-        <div class="input-box span-full"><label>Current Address</label><textarea id="cAddress" rows="2"></textarea></div>
-        <div class="input-box"><label>Current Organization</label><input id="cCompany"></div>
-        <div class="input-box"><label>Designation</label><input id="cDesig"></div>
-        <div class="input-box"><label>Current City</label><input id="cCity"></div>
-        <div class="input-box"><label>LinkedIn URL</label><input type="url" id="cLinkedin"></div>
+        <div class="input-box span-full"><label>Current Address *</label><textarea id="cAddress" rows="2" required></textarea></div>
+        <div class="input-box"><label>Current Organization / University</label><input id="cCompany"></div>
+        <div class="input-box"><label>Designation / Role</label><input id="cDesig"></div>
+        <div class="input-box"><label>Current City *</label><input id="cCity" required></div>
+        <div class="input-box"><label>LinkedIn Profile URL</label><input type="url" id="cLinkedin" placeholder="https://linkedin.com/in/..."></div>
       </div>
-      <button id="btnSaveCareer" type="submit" class="btn btn-primary">Save Changes</button>
+      <button id="btnSaveCareer" type="submit" class="btn btn-primary">Save Changes &amp; Refresh Card</button>
     </form>
   </div>
-</div>
 
 <!-- ==================== GMAIL OTP PASSWORD MODAL ==================== -->
 <div id="otpModal" class="modal-backdrop">
@@ -654,7 +683,7 @@
 
 <script>
   // PASTE YOUR NEW APPS SCRIPT /exec URL INSIDE THE QUOTES BELOW
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzLAKmSwQsThhFMQkvmTgA2m2zKQQWtjIZXMW_7CIPgsAjtM9q8Z82qP69DtcQP6YPV/exec";
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbxb-zsuxOtAcHg0ScQrGLpLm62UuHkCrUQL_CO2W2gsKexPJM1kZ1S6jody7nbSpkBW/exec";
 
   (function initApiBridge() {
     if (typeof google !== "undefined" && google.script && google.script.run) return;
@@ -786,16 +815,18 @@
     document.getElementById("signupBox").style.display = show ? "block" : "none";
   }
 
-  function populatePassingYears() {
-    var sel = document.getElementById("mBatch");
-    if (!sel) return;
+    function populatePassingYears() {
     var currentYear = new Date().getFullYear();
     var html = '<option value="">Select Passing Out Year...</option>';
     for (var y = currentYear; y >= 2000; y--) {
       html += '<option value="' + y + '">' + y + '</option>';
     }
-    sel.innerHTML = html;
+    var mSel = document.getElementById("mBatch");
+    var cSel = document.getElementById("cBatch");
+    if (mSel) mSel.innerHTML = html;
+    if (cSel) cSel.innerHTML = html;
   }
+
 
   // Wire Auth screen event listeners cleanly
    function initApp() {
@@ -1742,8 +1773,27 @@
     });
   }
 
+    function previewCareerPhoto(input) {
+    var file = input && input.files ? input.files[0] : null;
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      showToast("Photograph is too large (max 10 MB).");
+      input.value = "";
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+      document.getElementById("cPhotoPreview").src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
   function fillCareerForm() {
     var p = state.profile;
+    document.getElementById("cMemId").value = p.membershipNo || "";
+    document.getElementById("cName").value = p.name || "";
+    document.getElementById("cDept").value = p.dept || "";
+    document.getElementById("cBatch").value = p.batch || "";
     document.getElementById("cPhone").value = p.phone || "";
     document.getElementById("cBlood").value = p.bloodGroup || "O+";
     document.getElementById("cAddress").value = p.permanentAddress || "";
@@ -1751,27 +1801,61 @@
     document.getElementById("cDesig").value = p.designation || "";
     document.getElementById("cCity").value = p.city || "";
     document.getElementById("cLinkedin").value = p.linkedin || "";
+    document.getElementById("cPhoto").value = "";
+    document.getElementById("cPhotoPreview").src = state.cardPhotoDataUrl || p.photoUrl || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(p.name || "Member"));
   }
 
   function handleUpdateCareer(e) {
     e.preventDefault();
+    var photoFile = document.getElementById("cPhoto").files[0];
+    if (photoFile && photoFile.size > 10 * 1024 * 1024) {
+      return showToast("Photograph is too large (max 10 MB).");
+    }
+
     var btn = document.getElementById("btnSaveCareer");
-    btn.disabled = true; btn.textContent = "Saving...";
-    google.script.run.withSuccessHandler(function(res) {
-      btn.disabled = false; btn.textContent = "Save Changes";
-      showToast(res.message);
-      if (res.success) loadPortal("Alumni", state.profile.email);
-    }).updateMemberProfile({
+    btn.disabled = true;
+    btn.textContent = photoFile ? "Optimising Photo & Saving..." : "Saving...";
+
+    var payload = {
       email: state.profile.email,
-      phone: document.getElementById("cPhone").value,
+      name: document.getElementById("cName").value.trim(),
+      dept: document.getElementById("cDept").value,
+      batch: document.getElementById("cBatch").value,
+      phone: document.getElementById("cPhone").value.trim(),
       bloodGroup: document.getElementById("cBlood").value,
-      permanentAddress: document.getElementById("cAddress").value,
-      company: document.getElementById("cCompany").value,
-      designation: document.getElementById("cDesig").value,
-      city: document.getElementById("cCity").value,
-      linkedin: document.getElementById("cLinkedin").value
+      permanentAddress: document.getElementById("cAddress").value.trim(),
+      company: document.getElementById("cCompany").value.trim(),
+      designation: document.getElementById("cDesig").value.trim(),
+      city: document.getElementById("cCity").value.trim(),
+      linkedin: document.getElementById("cLinkedin").value.trim()
+    };
+
+    var photoPromise = photoFile ? compressImageToBase64(photoFile, 600, 0.82) : Promise.resolve(null);
+    photoPromise.then(function(imgObj) {
+      if (imgObj) {
+        payload.photoBase64 = imgObj.base64;
+        payload.photoMime = imgObj.mime;
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = "Save Changes & Refresh Card";
+          showToast(res.message);
+          if (res.success) loadPortal("Alumni", state.profile.email);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = "Save Changes & Refresh Card";
+          showToast(err.message);
+        })
+        .updateMemberProfile(payload);
+    }).catch(function(err) {
+      btn.disabled = false;
+      btn.textContent = "Save Changes & Refresh Card";
+      showToast("Photo read error: " + err.message);
     });
   }
+
   // ===== PROJECT MENTORING HUB =====
   function toggleMentorForm() {
     var f = document.getElementById("mentorForm");
