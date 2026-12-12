@@ -129,6 +129,14 @@
     .qr-zoom-hint { font-size: 11px; font-weight: 600; color: var(--navy-mid); margin-top: 4px; text-decoration: underline; }
     .qr-zoom-box { background: #fff; border-radius: 16px; padding: 18px; max-width: 96vw; max-height: 94vh; display: flex; flex-direction: column; align-items: center; gap: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); overflow: auto; }
     .qr-zoom-img { display: block; width: auto; height: auto; max-width: 90vw; max-height: 78vh; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .job-replies-wrap { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .job-replies-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+    .job-reply-item { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.45; }
+    .job-reply-meta { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .job-reply-form { display: flex; gap: 6px; margin-top: 2px; }
+    .job-reply-form input { flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; outline: none; background: #fff; }
+    .job-reply-form input:focus { border-color: var(--navy-mid); }
+
 
     #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 11px 22px; border-radius: 10px; font-size: 13px; font-weight: 500; display: none; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
 
@@ -527,6 +535,66 @@
     </form>
     <div id="jobsGrid" class="card-grid"></div>
   </div>
+  <!-- ========== TAB 5B: PROJECT MENTORING ========== -->
+  <div id="mentorTab" class="tab-panel card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h3 style="color:var(--navy);">Project Mentoring Hub</h3>
+        <p style="font-size:12.5px; color:var(--muted);">Offer guidance on student/alumni projects or request a mentor for a technical project.</p>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="toggleMentorForm()">+ Post Project / Offer Mentorship</button>
+    </div>
+
+    <form id="mentorForm" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:20px;" onsubmit="handlePostMentor(event)">
+      <div class="grid" style="margin-bottom:12px;">
+        <div class="input-box">
+          <label>Listing Type *</label>
+          <select id="pmType">
+            <option value="Offering Mentorship">Offering Mentorship (I can guide a project)</option>
+            <option value="Seeking Mentor">Seeking Mentor (Need guidance for a project)</option>
+          </select>
+        </div>
+        <div class="input-box"><label>Project Title / Topic *</label><input id="pmTitle" required placeholder="e.g., AI-Based Traffic Monitoring / Final Year IoT Project"></div>
+        <div class="input-box"><label>Domain / Tech Stack *</label><input id="pmDomain" required placeholder="e.g., AI/ML, Embedded/IoT, Web Dev, Structural Design"></div>
+        <div class="input-box">
+          <label>Mentoring Mode</label>
+          <select id="pmMode">
+            <option>Online</option>
+            <option>On-Campus (SIT)</option>
+            <option>Hybrid</option>
+          </select>
+        </div>
+        <div class="input-box span-full"><label>Meeting / Portfolio Link or Contact Note (Optional)</label><input id="pmLink" placeholder="e.g., GitHub repo, Calendly/Meet link, or WhatsApp/Email"></div>
+      </div>
+      <div class="input-box" style="margin-bottom:12px;">
+        <label>Project Scope, Expected Commitment &amp; Details *</label>
+        <textarea id="pmDesc" rows="3" required placeholder="Briefly describe the project goals, tools/skills involved, and weekly time availability..."></textarea>
+      </div>
+      <button id="btnPostMentor" type="submit" class="btn btn-success">Publish Mentoring Listing</button>
+    </form>
+
+    <div class="grid" style="margin-bottom:18px;">
+      <div class="input-box"><label>Search Topic / Domain / Mentor</label><input id="pmSearch" placeholder="e.g., Python, IoT, Mechanical..." oninput="renderMentoring()"></div>
+      <div class="input-box">
+        <label>Filter by Type</label>
+        <select id="pmFilterType" onchange="renderMentoring()">
+          <option value="">All Listings</option>
+          <option value="Offering Mentorship">Offering Mentorship</option>
+          <option value="Seeking Mentor">Seeking Mentor</option>
+        </select>
+      </div>
+      <div class="input-box">
+        <label>Status</label>
+        <select id="pmFilterStatus" onchange="renderMentoring()">
+          <option value="Open">Open Only</option>
+          <option value="">All (Open &amp; Closed)</option>
+          <option value="Closed">Closed</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="mentorGrid" class="card-grid"></div>
+  </div>
 
   <!-- ========== TAB 6: UPDATE PROFILE (APPROVED MEMBERS) ========== -->
   <div id="careerTab" class="tab-panel card" style="display:none;">
@@ -586,16 +654,20 @@
 
 <script>
   // PASTE YOUR NEW APPS SCRIPT /exec URL INSIDE THE QUOTES BELOW
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzfp1wxChmlYHOeQkQAl6eVVBGh3D2aR-i4SWA_veQ4ir8DfdWFZ2MINP9-nmh1gnuZ/exec";
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzLAKmSwQsThhFMQkvmTgA2m2zKQQWtjIZXMW_7CIPgsAjtM9q8Z82qP69DtcQP6YPV/exec";
 
   (function initApiBridge() {
     if (typeof google !== "undefined" && google.script && google.script.run) return;
 
-    var METHODS = [
-      "sendGmailOtp", "verifyOtpAndResetPassword", "registerAlumniWithOtp",
-      "loginUser", "getPortalBundle", "submitMembershipApplication",
-      "updateMemberProfile", "accountsDecision", "adminDecision", "postJob"
-    ];
+       var METHODS = [
+   "sendGmailOtp", "verifyOtpAndResetPassword", "registerAlumniWithOtp",
+   "loginUser", "getPortalBundle", "submitMembershipApplication",
+   "updateMemberProfile", "accountsDecision", "adminDecision",
+   "postJob", "replyToJob", "deleteJob",
+   "postMentorItem", "replyMentorItem", "toggleMentorStatus", "deleteMentorItem"
+ ];
+
+
 
     function createRunner(onSuccess, onFailure) {
       var runner = {
@@ -641,7 +713,8 @@
   var FALLBACK_LOGO = "https://www.sittechno.org/img/siliguri-institute-of-technology-logo.png";
   var selectedRole = "Alumni";
   var otpTargetRole = "Alumni";
-  var state = { profile: null, sitLogoDataUrl: "", cardPhotoDataUrl: "", authSignDataUrl: "", paymentConfig: null, directory: [], jobs: [], allApplications: [] };
+  var state = { profile: null, sitLogoDataUrl: "", cardPhotoDataUrl: "", authSignDataUrl: "", paymentConfig: null, directory: [], jobs: [], mentoring: [], allApplications: [] };
+
 
   function showToast(msg) {
     var t = document.getElementById("toast");
@@ -756,19 +829,6 @@
     initApp();
   }
 
-
-    document.getElementById("loginFormEl").addEventListener("submit", handleLogin);
-    document.getElementById("signupFormEl").addEventListener("submit", handleAlumniSignup);
-    document.getElementById("btnForgotPwdLink").addEventListener("click", function() { openOtpModal(selectedRole, ""); });
-    document.getElementById("showSignupLink").addEventListener("click", function() { toggleSignup(true); });
-    document.getElementById("btnBackToLogin").addEventListener("click", function() { toggleSignup(false); });
-    document.getElementById("btnSendSignupOtp").addEventListener("click", sendSignupOtp);
-
-    var saved = safeGetSession();
-    if (saved && saved.role && saved.email) {
-      loadPortal(saved.role, saved.email);
-    }
-  });
 
   function sendSignupOtp() {
     var email = document.getElementById("regEmail").value.trim();
@@ -956,6 +1016,8 @@
           { id: "membershipTab", icon: "card_membership", label: "Lifetime Membership Card" },
           { id: "dirTab", icon: "groups", label: "Alumni Directory" },
           { id: "jobsTab", icon: "work", label: "Jobs & Referrals" },
+          { id: "mentorTab", icon: "school", label: "Project Mentoring" },
+
           { id: "careerTab", icon: "edit", label: "Update Profile" }
         ];
         fillCareerForm();
@@ -973,7 +1035,9 @@
       tabs = [
         { id: "adminTab", icon: "verified_user", label: "Membership Approvals" },
         { id: "dirTab", icon: "groups", label: "Lifetime Members Directory" },
-        { id: "jobsTab", icon: "work", label: "Jobs Board" }
+        { id: "jobsTab", icon: "work", label: "Jobs Board" },
+        { id: "mentorTab", icon: "school", label: "Project Mentoring" }
+
       ];
       renderAdminQueue();
     }
@@ -992,6 +1056,8 @@
 
     renderDirectory();
     renderJobs();
+    renderMentoring();
+
   }
 
   function friendlyStatus(st) {
@@ -1539,31 +1605,126 @@
     f.style.display = f.style.display === "none" ? "block" : "none";
   }
 
-  function renderJobs() {
+    function renderJobs() {
     var el = document.getElementById("jobsGrid");
     if (!el) return;
     if (!state.jobs.length) {
       el.innerHTML = '<p style="color:var(--muted); font-size:13px;">No job openings posted yet.</p>';
       return;
     }
+    var myEmail = String((state.profile && state.profile.email) || "").toLowerCase();
+    var isAdmin = (state.profile && state.profile.role === "Admin");
+
     var html = "";
     for (var i = 0; i < state.jobs.length; i++) {
       var j = state.jobs[i];
+      var replies = Array.isArray(j.replies) ? j.replies : [];
+      var canDelete = isAdmin || (String(j.postedEmail || "").toLowerCase() === myEmail);
+
       var applyHtml = String(j.applyLink || "").indexOf("http") === 0
         ? ('<a href="' + esc(j.applyLink) + '" target="_blank" style="color:var(--success); font-weight:600;">Apply Link ↗</a>')
         : ('<b>Contact:</b> ' + esc(j.applyLink));
+
+      var deleteBtn = canDelete
+        ? ('<button type="button" class="link-btn" style="color:var(--danger); font-size:11.5px;" onclick="handleDeleteJob(\'' + esc(j.id) + '\')">Delete</button>')
+        : "";
+
+      var repliesHtml = "";
+      if (replies.length) {
+        repliesHtml += '<div class="job-replies-list">';
+        for (var r = 0; r < replies.length; r++) {
+          var rep = replies[r];
+          repliesHtml += '<div class="job-reply-item">'
+            + '<div class="job-reply-meta">'
+            + '<span><b style="color:var(--navy);">' + esc(rep.repliedBy) + '</b>' + (rep.meta ? ' • ' + esc(rep.meta) : '') + '</span>'
+            + '<span>' + esc(rep.repliedOn) + '</span>'
+            + '</div>'
+            + '<div style="color:#334155; word-break:break-word;">' + esc(rep.message) + '</div>'
+            + '</div>';
+        }
+        repliesHtml += '</div>';
+      } else {
+        repliesHtml = '<div style="font-size:11.5px; color:var(--muted);">No replies yet — be the first to ask or express interest.</div>';
+      }
+
       html += '<div class="item-card">'
-        + '<div style="display:flex; justify-content:space-between; gap:8px;">'
+        + '<div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">'
         + '<h4 style="color:var(--navy);">' + esc(j.title) + '</h4>'
         + '<span class="badge badge-blue">' + esc(j.type) + '</span></div>'
         + '<div style="font-size:13px;"><b>' + esc(j.company) + '</b> • ' + esc(j.location) + '</div>'
         + '<p style="font-size:12.5px; color:#475569;">' + esc(j.description) + '</p>'
-        + '<div style="font-size:11.5px; color:var(--muted); margin-top:auto;">Posted by ' + esc(j.postedBy) + ' (' + esc(j.postedOn) + ')</div>'
+        + '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px; color:var(--muted);">'
+        + '<span>Posted by ' + esc(j.postedBy) + ' (' + esc(j.postedOn) + ')</span>' + deleteBtn + '</div>'
         + '<div style="font-size:12.5px;">' + applyHtml + '</div>'
+        + '<div class="job-replies-wrap">'
+        + '<div style="font-size:11.5px; font-weight:700; color:var(--navy);">Replies (' + replies.length + ')</div>'
+        + repliesHtml
+        + '<form class="job-reply-form" onsubmit="handleReplyJob(event, \'' + esc(j.id) + '\', \'jobReplyInp_' + i + '\', this)">'
+        + '<input id="jobReplyInp_' + i + '" maxlength="500" required placeholder="Write a reply or ask for a referral...">'
+        + '<button type="submit" class="btn btn-primary" style="padding:7px 12px; font-size:12px;">Reply</button>'
+        + '</form>'
+        + '</div>'
         + '</div>';
     }
     el.innerHTML = html;
   }
+
+  function handleReplyJob(e, jobId, inputId, formEl) {
+    e.preventDefault();
+    var inp = document.getElementById(inputId);
+    var msg = inp ? inp.value.trim() : "";
+    if (!msg) return;
+
+    var btn = formEl.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = "...";
+
+    var p = state.profile;
+    var meta = (p.role === "Admin")
+      ? "Alumni Cell Admin"
+      : ((p.dept ? p.dept : "Alumni") + (p.batch ? " • Batch " + p.batch : ""));
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = "Reply";
+        showToast(res.message);
+        if (res.success && res.reply) {
+          for (var i = 0; i < state.jobs.length; i++) {
+            if (state.jobs[i].id === jobId) {
+              if (!Array.isArray(state.jobs[i].replies)) state.jobs[i].replies = [];
+              state.jobs[i].replies.push(res.reply);
+              break;
+            }
+          }
+          renderJobs();
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = "Reply";
+        showToast(err.message);
+      })
+      .replyToJob({
+        jobId: jobId,
+        repliedBy: p.name,
+        repliedEmail: p.email,
+        meta: meta,
+        message: msg
+      });
+  }
+
+  function handleDeleteJob(jobId) {
+    if (!confirm("Delete this job opening and all its replies?")) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showToast(res.message);
+        if (res.success) {
+          state.jobs = state.jobs.filter(function(j) { return j.id !== jobId; });
+          renderJobs();
+        }
+      })
+      .withFailureHandler(function(err) { showToast(err.message); })
+      .deleteJob(jobId, state.profile.role, state.profile.email);
+  }
+
 
   function handlePostJob(e) {
     e.preventDefault();
@@ -1610,6 +1771,220 @@
       city: document.getElementById("cCity").value,
       linkedin: document.getElementById("cLinkedin").value
     });
+  }
+  // ===== PROJECT MENTORING HUB =====
+  function toggleMentorForm() {
+    var f = document.getElementById("mentorForm");
+    f.style.display = f.style.display === "none" ? "block" : "none";
+  }
+
+  function renderMentoring() {
+    var el = document.getElementById("mentorGrid");
+    if (!el) return;
+    var all = Array.isArray(state.mentoring) ? state.mentoring : [];
+
+    var sEl = document.getElementById("pmSearch");
+    var tEl = document.getElementById("pmFilterType");
+    var stEl = document.getElementById("pmFilterStatus");
+    var q = sEl ? sEl.value.toLowerCase() : "";
+    var fType = tEl ? tEl.value : "";
+    var fStatus = stEl ? stEl.value : "";
+
+    var list = all.filter(function(m) {
+      var mQ = !q || [m.title, m.domain, m.description, m.postedBy, m.mode].join(" ").toLowerCase().indexOf(q) !== -1;
+      var mT = !fType || m.listingType === fType;
+      var mS = !fStatus || (m.status || "Open") === fStatus;
+      return mQ && mT && mS;
+    });
+
+    if (!list.length) {
+      el.innerHTML = '<p style="color:var(--muted); font-size:13px;">No project mentoring listings match this filter yet.</p>';
+      return;
+    }
+
+    var myEmail = String((state.profile && state.profile.email) || "").toLowerCase();
+    var isAdmin = (state.profile && state.profile.role === "Admin");
+
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      var replies = Array.isArray(m.replies) ? m.replies : [];
+      var isClosed = (m.status === "Closed");
+      var canManage = isAdmin || (String(m.postedEmail || "").toLowerCase() === myEmail);
+      var typeBadgeClass = (m.listingType === "Offering Mentorship") ? "badge-ok" : "badge-blue";
+
+      var linkHtml = "";
+      if (m.contactLink) {
+        linkHtml = String(m.contactLink).indexOf("http") === 0
+          ? ('<div style="font-size:12.5px;"><a href="' + esc(m.contactLink) + '" target="_blank" style="color:var(--navy-mid); font-weight:600;">Project / Meeting Link ↗</a></div>')
+          : ('<div style="font-size:12px; color:#334155;"><b>Contact:</b> ' + esc(m.contactLink) + '</div>');
+      }
+
+      var manageHtml = "";
+      if (canManage) {
+        manageHtml = '<div style="display:flex; gap:10px; align-items:center;">'
+          + '<button type="button" class="link-btn" style="font-size:11.5px;" onclick="handleToggleMentorStatus(\'' + esc(m.id) + '\')">' + (isClosed ? 'Reopen' : 'Mark Closed') + '</button>'
+          + '<button type="button" class="link-btn" style="color:var(--danger); font-size:11.5px;" onclick="handleDeleteMentor(\'' + esc(m.id) + '\')">Delete</button>'
+          + '</div>';
+      }
+
+      var repliesHtml = "";
+      if (replies.length) {
+        repliesHtml += '<div class="thread-list">';
+        for (var r = 0; r < replies.length; r++) {
+          var rep = replies[r];
+          repliesHtml += '<div class="thread-item">'
+            + '<div class="thread-meta">'
+            + '<span><b style="color:var(--navy);">' + esc(rep.repliedBy) + '</b>' + (rep.meta ? ' • ' + esc(rep.meta) : '') + '</span>'
+            + '<span>' + esc(rep.repliedOn) + '</span>'
+            + '</div>'
+            + '<div style="color:#334155; word-break:break-word;">' + esc(rep.message) + '</div>'
+            + '</div>';
+        }
+        repliesHtml += '</div>';
+      } else {
+        repliesHtml = '<div style="font-size:11.5px; color:var(--muted);">No messages yet — send a note to connect on this project.</div>';
+      }
+
+      var formHtml = isClosed
+        ? '<div style="font-size:11.5px; color:var(--muted); font-style:italic;">This mentoring listing is closed.</div>'
+        : ('<form class="thread-form" onsubmit="handleReplyMentor(event, \'' + esc(m.id) + '\', \'mReplyInp_' + i + '\', this)">'
+          + '<input id="mReplyInp_' + i + '" maxlength="500" required placeholder="Connect / share project details or availability...">'
+          + '<button type="submit" class="btn btn-primary" style="padding:7px 12px; font-size:12px;">Send</button>'
+          + '</form>');
+
+      html += '<div class="item-card">'
+        + '<div style="display:flex; justify-content:space-between; gap:6px; align-items:flex-start; flex-wrap:wrap;">'
+        + '<span class="badge ' + typeBadgeClass + '">' + esc(m.listingType) + '</span>'
+        + '<span class="badge ' + (isClosed ? 'badge-err' : 'badge-wait') + '">' + esc(m.status || "Open") + ' • ' + esc(m.mode) + '</span>'
+        + '</div>'
+        + '<h4 style="color:var(--navy);">' + esc(m.title) + '</h4>'
+        + '<div style="font-size:12.5px; color:#334155;"><b>Domain:</b> ' + esc(m.domain) + '</div>'
+        + '<p style="font-size:12.5px; color:#475569; line-height:1.5;">' + esc(m.description) + '</p>'
+        + linkHtml
+        + '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; font-size:11.5px; color:var(--muted);">'
+        + '<span>By ' + esc(m.postedBy) + (m.postedMeta ? ' (' + esc(m.postedMeta) + ')' : '') + ' • ' + esc(m.postedOn) + '</span>'
+        + manageHtml
+        + '</div>'
+        + '<div class="thread-wrap">'
+        + '<div style="font-size:11.5px; font-weight:700; color:var(--navy);">Mentoring Discussion (' + replies.length + ')</div>'
+        + repliesHtml
+        + formHtml
+        + '</div>'
+        + '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function handlePostMentor(e) {
+    e.preventDefault();
+    var btn = document.getElementById("btnPostMentor");
+    btn.disabled = true; btn.textContent = "Publishing...";
+    var p = state.profile;
+    var meta = (p.role === "Admin")
+      ? "Alumni Cell Admin"
+      : ((p.dept ? p.dept : "Alumni") + (p.batch ? " • Batch " + p.batch : ""));
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = "Publish Mentoring Listing";
+        showToast(res.message);
+        if (res.success && res.item) {
+          if (!Array.isArray(state.mentoring)) state.mentoring = [];
+          state.mentoring.unshift(res.item);
+          e.target.reset();
+          toggleMentorForm();
+          renderMentoring();
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = "Publish Mentoring Listing";
+        showToast(err.message);
+      })
+      .postMentorItem({
+        listingType: document.getElementById("pmType").value,
+        title: document.getElementById("pmTitle").value,
+        domain: document.getElementById("pmDomain").value,
+        mode: document.getElementById("pmMode").value,
+        contactLink: document.getElementById("pmLink").value,
+        description: document.getElementById("pmDesc").value,
+        postedBy: p.name,
+        postedEmail: p.email,
+        postedMeta: meta
+      });
+  }
+
+  function handleReplyMentor(e, mentorId, inputId, formEl) {
+    e.preventDefault();
+    var inp = document.getElementById(inputId);
+    var msg = inp ? inp.value.trim() : "";
+    if (!msg) return;
+
+    var btn = formEl.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = "...";
+    var p = state.profile;
+    var meta = (p.role === "Admin")
+      ? "Alumni Cell Admin"
+      : ((p.dept ? p.dept : "Alumni") + (p.batch ? " • Batch " + p.batch : ""));
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = "Send";
+        showToast(res.message);
+        if (res.success && res.reply) {
+          for (var i = 0; i < state.mentoring.length; i++) {
+            if (state.mentoring[i].id === mentorId) {
+              if (!Array.isArray(state.mentoring[i].replies)) state.mentoring[i].replies = [];
+              state.mentoring[i].replies.push(res.reply);
+              break;
+            }
+          }
+          renderMentoring();
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = "Send";
+        showToast(err.message);
+      })
+      .replyMentorItem({
+        mentorId: mentorId,
+        repliedBy: p.name,
+        repliedEmail: p.email,
+        meta: meta,
+        message: msg
+      });
+  }
+
+  function handleToggleMentorStatus(mentorId) {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showToast(res.message);
+        if (res.success) {
+          for (var i = 0; i < state.mentoring.length; i++) {
+            if (state.mentoring[i].id === mentorId) {
+              state.mentoring[i].status = res.status;
+              break;
+            }
+          }
+          renderMentoring();
+        }
+      })
+      .withFailureHandler(function(err) { showToast(err.message); })
+      .toggleMentorStatus(mentorId, state.profile.role, state.profile.email);
+  }
+
+  function handleDeleteMentor(mentorId) {
+    if (!confirm("Delete this project mentoring listing and its messages?")) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showToast(res.message);
+        if (res.success) {
+          state.mentoring = state.mentoring.filter(function(m) { return m.id !== mentorId; });
+          renderMentoring();
+        }
+      })
+      .withFailureHandler(function(err) { showToast(err.message); })
+      .deleteMentorItem(mentorId, state.profile.role, state.profile.email);
   }
 
   function exportCSV(mode) {
