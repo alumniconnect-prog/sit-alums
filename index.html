@@ -136,6 +136,33 @@
     .job-reply-form { display: flex; gap: 6px; margin-top: 2px; }
     .job-reply-form input { flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; outline: none; background: #fff; }
     .job-reply-form input:focus { border-color: var(--navy-mid); }
+        /* Events RSVP & Admin Analytics */
+    .rsvp-box { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .rsvp-controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .rsvp-controls select { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; background: #fff; }
+    .rsvp-attendee-list { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+    .rsvp-attendee-row { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 11.5px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi-card { background: linear-gradient(135deg, #ffffff, #f8fafc); border: 1px solid var(--border); border-left: 4px solid var(--navy); border-radius: 12px; padding: 16px; }
+    .kpi-card.green { border-left-color: var(--success); }
+    .kpi-card.gold { border-left-color: var(--gold); }
+    .kpi-card.blue { border-left-color: var(--navy-mid); }
+    .kpi-card.red { border-left-color: var(--danger); }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .kpi-label { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+
+    .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .stat-panel { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .stat-panel h4 { color: var(--navy); font-size: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .stat-row { margin-bottom: 10px; }
+    .stat-row-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: #334155; }
+    .stat-bar-bg { width: 100%; height: 8px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--navy), var(--navy-mid)); border-radius: 6px; transition: width 0.3s; }
+    .stat-bar-fill.gold { background: linear-gradient(90deg, #b45309, var(--gold)); }
+    .stat-bar-fill.green { background: linear-gradient(90deg, #166534, #22c55e); }
+    .stat-bar-fill.red { background: linear-gradient(90deg, #991b1b, #ef4444); }
+
 
 
     #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 11px 22px; border-radius: 10px; font-size: 13px; font-weight: 500; display: none; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
@@ -648,6 +675,70 @@
       <button id="btnSaveCareer" type="submit" class="btn btn-primary">Save Changes &amp; Refresh Card</button>
     </form>
   </div>
+  <!-- ========== TAB 7: EVENTS & REUNIONS ========== -->
+  <div id="eventsTab" class="tab-panel card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h3 style="color:var(--navy);">Events, Reunions &amp; Alumni Meets</h3>
+        <p style="font-size:12.5px; color:var(--muted);">RSVP in one click to confirm your attendance for upcoming SIT Alumni events.</p>
+      </div>
+      <button id="btnToggleEventForm" type="button" class="btn btn-primary" style="display:none;" onclick="toggleEventForm()">+ Create Event</button>
+    </div>
+
+    <form id="eventForm" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:20px;" onsubmit="handleCreateEvent(event)">
+      <div class="grid" style="margin-bottom:12px;">
+        <div class="input-box"><label>Event Title *</label><input id="evTitle" required placeholder="e.g., Annual SIT Alumni Meet 2027"></div>
+        <div class="input-box">
+          <label>Category</label>
+          <select id="evCategory">
+            <option>Alumni Meet</option>
+            <option>Reunion</option>
+            <option>Webinar / Tech Talk</option>
+            <option>Workshop</option>
+            <option>Convocation / Campus Event</option>
+          </select>
+        </div>
+        <div class="input-box"><label>Event Date *</label><input type="date" id="evDate" required></div>
+        <div class="input-box"><label>Time *</label><input id="evTime" required placeholder="e.g., 10:30 AM IST"></div>
+        <div class="input-box span-full"><label>Venue / Online Meeting Link *</label><input id="evVenue" required placeholder="e.g., SIT Auditorium, Salbari, Sukna or Google Meet URL"></div>
+      </div>
+      <div class="input-box" style="margin-bottom:12px;">
+        <label>Event Details &amp; Agenda</label>
+        <textarea id="evDesc" rows="2" placeholder="Schedule highlights, dress code, lunch/dinner info..."></textarea>
+      </div>
+      <button id="btnCreateEvent" type="submit" class="btn btn-success">Publish Event</button>
+    </form>
+
+    <div class="grid" style="margin-bottom:18px;">
+      <div class="input-box"><label>Search Event / Venue</label><input id="evSearch" placeholder="Search title, category, venue..." oninput="renderEvents()"></div>
+      <div class="input-box">
+        <label>Filter Status</label>
+        <select id="evFilterStatus" onchange="renderEvents()">
+          <option value="Open">Upcoming / Open</option>
+          <option value="">All Events</option>
+          <option value="Closed">Closed / Past</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="eventsGrid" class="card-grid"></div>
+  </div>
+
+  <!-- ========== TAB 8: ADMIN ANALYTICS DASHBOARD ========== -->
+  <div id="analyticsTab" class="tab-panel card" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+      <div>
+        <h3 style="color:var(--navy);">Admin Analytics &amp; Institutional Report</h3>
+        <p style="font-size:12.5px; color:var(--muted);">Live summary of membership growth, fee collection, and engagement for SIT Alumni Cell &amp; NAAC reporting.</p>
+      </div>
+      <button type="button" class="btn btn-success" onclick="exportAnalyticsCSV()">
+        <span class="material-icons-round">download</span> Export Summary Report (CSV)
+      </button>
+    </div>
+
+    <div id="analyticsKpiGrid" class="kpi-grid"></div>
+    <div id="analyticsChartsGrid" class="analytics-grid"></div>
+  </div>
 
 <!-- ==================== GMAIL OTP PASSWORD MODAL ==================== -->
 <div id="otpModal" class="modal-backdrop">
@@ -683,18 +774,20 @@
 
 <script>
   // PASTE YOUR NEW APPS SCRIPT /exec URL INSIDE THE QUOTES BELOW
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbxb-zsuxOtAcHg0ScQrGLpLm62UuHkCrUQL_CO2W2gsKexPJM1kZ1S6jody7nbSpkBW/exec";
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbyadoeHxdau6snYYe1JhxzA-T1vLA1kGufgtGFzR7GGBxfZwVECCcHlY399oDd8cpYp/exec";
 
   (function initApiBridge() {
     if (typeof google !== "undefined" && google.script && google.script.run) return;
 
-       var METHODS = [
+   var METHODS = [
    "sendGmailOtp", "verifyOtpAndResetPassword", "registerAlumniWithOtp",
    "loginUser", "getPortalBundle", "submitMembershipApplication",
    "updateMemberProfile", "accountsDecision", "adminDecision",
    "postJob", "replyToJob", "deleteJob",
-   "postMentorItem", "replyMentorItem", "toggleMentorStatus", "deleteMentorItem"
+   "postMentorItem", "replyMentorItem", "toggleMentorStatus", "deleteMentorItem",
+   "createEvent", "toggleEventRsvp", "toggleEventStatus", "deleteEvent"
  ];
+
 
 
 
@@ -742,7 +835,8 @@
   var FALLBACK_LOGO = "https://www.sittechno.org/img/siliguri-institute-of-technology-logo.png";
   var selectedRole = "Alumni";
   var otpTargetRole = "Alumni";
-  var state = { profile: null, sitLogoDataUrl: "", cardPhotoDataUrl: "", authSignDataUrl: "", paymentConfig: null, directory: [], jobs: [], mentoring: [], allApplications: [] };
+  var state = { profile: null, sitLogoDataUrl: "", cardPhotoDataUrl: "", authSignDataUrl: "", paymentConfig: null, directory: [], jobs: [], mentoring: [], events: [], allApplications: [] };
+
 
 
   function showToast(msg) {
@@ -1048,6 +1142,8 @@
           { id: "dirTab", icon: "groups", label: "Alumni Directory" },
           { id: "jobsTab", icon: "work", label: "Jobs & Referrals" },
           { id: "mentorTab", icon: "school", label: "Project Mentoring" },
+          { id: "eventsTab", icon: "event", label: "Events & Reunions" },
+
 
           { id: "careerTab", icon: "edit", label: "Update Profile" }
         ];
@@ -1063,13 +1159,15 @@
       renderAccountsQueue();
     } else if (p.role === "Admin") {
       document.getElementById("subStatus").textContent = "Admin Portal • " + p.email;
-      tabs = [
-        { id: "adminTab", icon: "verified_user", label: "Membership Approvals" },
-        { id: "dirTab", icon: "groups", label: "Lifetime Members Directory" },
-        { id: "jobsTab", icon: "work", label: "Jobs Board" },
-        { id: "mentorTab", icon: "school", label: "Project Mentoring" }
+          tabs = [
+      { id: "adminTab", icon: "verified_user", label: "Membership Approvals" },
+      { id: "analyticsTab", icon: "analytics", label: "Analytics" },
+      { id: "eventsTab", icon: "event", label: "Events & Reunions" },
+      { id: "dirTab", icon: "groups", label: "Lifetime Members Directory" },
+      { id: "jobsTab", icon: "work", label: "Jobs Board" },
+      { id: "mentorTab", icon: "school", label: "Project Mentoring" }
+    ];
 
-      ];
       renderAdminQueue();
     }
 
@@ -1088,6 +1186,11 @@
     renderDirectory();
     renderJobs();
     renderMentoring();
+      var evCreateBtn = document.getElementById("btnToggleEventForm");
+  if (evCreateBtn) evCreateBtn.style.display = (p.role === "Admin") ? "inline-flex" : "none";
+  renderEvents();
+  if (p.role === "Admin") renderAnalytics();
+
 
   }
 
@@ -2069,6 +2172,395 @@
       })
       .withFailureHandler(function(err) { showToast(err.message); })
       .deleteMentorItem(mentorId, state.profile.role, state.profile.email);
+  }
+  // ===== EVENTS & REUNIONS HUB =====
+  function toggleEventForm() {
+    var f = document.getElementById("eventForm");
+    f.style.display = f.style.display === "none" ? "block" : "none";
+  }
+
+  function formatDisplayDate(iso) {
+    if (!iso) return "";
+    var parts = String(iso).split("-");
+    if (parts.length === 3 && parts[0].length === 4) return parts[2] + "-" + parts[1] + "-" + parts[0];
+    return iso;
+  }
+
+  function renderEvents() {
+    var el = document.getElementById("eventsGrid");
+    if (!el) return;
+    var all = Array.isArray(state.events) ? state.events : [];
+
+    var sEl = document.getElementById("evSearch");
+    var stEl = document.getElementById("evFilterStatus");
+    var q = sEl ? sEl.value.toLowerCase() : "";
+    var fStatus = stEl ? stEl.value : "";
+
+    var list = all.filter(function(ev) {
+      var mQ = !q || [ev.title, ev.category, ev.venue, ev.description].join(" ").toLowerCase().indexOf(q) !== -1;
+      var mS = !fStatus || (ev.status || "Open") === fStatus;
+      return mQ && mS;
+    });
+
+    if (!list.length) {
+      el.innerHTML = '<p style="color:var(--muted); font-size:13px;">No events match this filter yet.</p>';
+      return;
+    }
+
+    var myEmail = String((state.profile && state.profile.email) || "").toLowerCase();
+    var isAdmin = (state.profile && state.profile.role === "Admin");
+
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var ev = list[i];
+      var rsvps = Array.isArray(ev.rsvps) ? ev.rsvps : [];
+      var isClosed = (ev.status === "Closed");
+
+      var totalPeople = 0;
+      var myRsvp = null;
+      for (var r = 0; r < rsvps.length; r++) {
+        totalPeople += 1 + (Number(rsvps[r].guests) || 0);
+        if (String(rsvps[r].email || "").toLowerCase() === myEmail) myRsvp = rsvps[r];
+      }
+
+      var venueHtml = String(ev.venue || "").indexOf("http") === 0
+        ? ('<a href="' + esc(ev.venue) + '" target="_blank" style="color:var(--navy-mid); font-weight:600;">Join / Location Link ↗</a>')
+        : esc(ev.venue);
+
+      var rsvpArea = "";
+      if (myRsvp) {
+        rsvpArea = '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f0fdf4; border:1px solid #86efac; padding:8px 10px; border-radius:9px; font-size:12px; color:#166534;">'
+          + '<span><b>✓ You\'re Going</b> (Guests: ' + esc(myRsvp.guests) + ' • ' + esc(myRsvp.foodPref) + ')</span>'
+          + '<button type="button" class="link-btn" style="color:var(--danger); font-size:11.5px;" onclick="handleEventRsvp(\'' + esc(ev.id) + '\', ' + i + ', \'CANCEL\', this)">Cancel RSVP</button>'
+          + '</div>';
+      } else if (!isClosed) {
+        rsvpArea = '<div class="rsvp-controls">'
+          + '<select id="rsvpGuests_' + i + '" title="Accompanying Guests">'
+          + '<option value="0">0 Guests</option><option value="1">+1 Guest</option><option value="2">+2 Guests</option><option value="3">+3 Guests</option>'
+          + '</select>'
+          + '<select id="rsvpFood_' + i + '" title="Meal Preference">'
+          + '<option value="Veg">Veg</option><option value="Non-Veg">Non-Veg</option><option value="Not Applicable">No Meal</option>'
+          + '</select>'
+          + '<button type="button" class="btn btn-success" style="padding:7px 14px; font-size:12px; flex:1;" onclick="handleEventRsvp(\'' + esc(ev.id) + '\', ' + i + ', \'GOING\', this)">1-Click RSVP</button>'
+          + '</div>';
+      } else {
+        rsvpArea = '<div style="font-size:11.5px; color:var(--muted); font-style:italic;">RSVPs are closed for this event.</div>';
+      }
+
+      var adminPanel = "";
+      if (isAdmin) {
+        var attRows = "";
+        for (var a = 0; a < rsvps.length; a++) {
+          var at = rsvps[a];
+          attRows += '<div class="rsvp-attendee-row">'
+            + '<span><b>' + esc(at.name) + '</b> (' + esc(at.dept || "Staff") + (at.batch ? " '" + esc(String(at.batch).slice(-2)) : "") + ')</span>'
+            + '<span style="color:var(--muted);">+' + esc(at.guests) + ' • ' + esc(at.foodPref) + '</span>'
+            + '</div>';
+        }
+        adminPanel = '<div style="margin-top:6px; padding-top:8px; border-top:1px dashed #cbd5e1;">'
+          + '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:11.5px;">'
+          + '<button type="button" class="link-btn" style="color:var(--success);" onclick="exportEventAttendeesCSV(\'' + esc(ev.id) + '\')">Export Attendees CSV (' + rsvps.length + ')</button>'
+          + '<div style="display:flex; gap:10px;">'
+          + '<button type="button" class="link-btn" onclick="handleToggleEventStatus(\'' + esc(ev.id) + '\')">' + (isClosed ? 'Reopen' : 'Close RSVP') + '</button>'
+          + '<button type="button" class="link-btn" style="color:var(--danger);" onclick="handleDeleteEvent(\'' + esc(ev.id) + '\')">Delete</button>'
+          + '</div></div>'
+          + (rsvps.length ? ('<div class="rsvp-attendee-list">' + attRows + '</div>') : '<div style="font-size:11px; color:var(--muted); margin-top:4px;">No RSVPs yet.</div>')
+          + '</div>';
+      }
+
+      html += '<div class="item-card">'
+        + '<div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">'
+        + '<span class="badge badge-blue">' + esc(ev.category) + '</span>'
+        + '<span class="badge ' + (isClosed ? 'badge-err' : 'badge-ok') + '">' + esc(ev.status || "Open") + ' • ' + rsvps.length + ' RSVPs (' + totalPeople + ' total)</span>'
+        + '</div>'
+        + '<h4 style="color:var(--navy);">' + esc(ev.title) + '</h4>'
+        + '<div style="font-size:12.5px; color:#334155; line-height:1.5;">'
+        + '<b>Date &amp; Time:</b> ' + esc(formatDisplayDate(ev.eventDate)) + ' • ' + esc(ev.eventTime) + '<br>'
+        + '<b>Venue:</b> ' + venueHtml
+        + '</div>'
+        + (ev.description ? ('<p style="font-size:12.5px; color:#475569; line-height:1.5;">' + esc(ev.description) + '</p>') : '')
+        + '<div class="rsvp-box">' + rsvpArea + adminPanel + '</div>'
+        + '</div>';
+    }
+    el.innerHTML = html;
+  }
+
+  function handleCreateEvent(e) {
+    e.preventDefault();
+    var btn = document.getElementById("btnCreateEvent");
+    btn.disabled = true; btn.textContent = "Publishing...";
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = "Publish Event";
+        showToast(res.message);
+        if (res.success && res.event) {
+          if (!Array.isArray(state.events)) state.events = [];
+          state.events.unshift(res.event);
+          e.target.reset();
+          toggleEventForm();
+          renderEvents();
+          if (state.profile.role === "Admin") renderAnalytics();
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = "Publish Event";
+        showToast(err.message);
+      })
+      .createEvent({
+        createdRole: state.profile.role,
+        createdEmail: state.profile.email,
+        createdBy: state.profile.name,
+        title: document.getElementById("evTitle").value,
+        category: document.getElementById("evCategory").value,
+        eventDate: document.getElementById("evDate").value,
+        eventTime: document.getElementById("evTime").value,
+        venue: document.getElementById("evVenue").value,
+        description: document.getElementById("evDesc").value
+      });
+  }
+
+  function handleEventRsvp(eventId, idx, action, btnEl) {
+    var origText = btnEl ? btnEl.textContent : "";
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Saving..."; }
+    var gEl = document.getElementById("rsvpGuests_" + idx);
+    var fEl = document.getElementById("rsvpFood_" + idx);
+    var p = state.profile;
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+        showToast(res.message);
+        if (!res.success) return;
+        var myEmail = String(p.email || "").toLowerCase();
+        for (var i = 0; i < state.events.length; i++) {
+          if (state.events[i].id === eventId) {
+            var arr = Array.isArray(state.events[i].rsvps) ? state.events[i].rsvps : [];
+            arr = arr.filter(function(r) { return String(r.email || "").toLowerCase() !== myEmail; });
+            if (res.action === "GOING" && res.rsvp) arr.push(res.rsvp);
+            state.events[i].rsvps = arr;
+            break;
+          }
+        }
+        renderEvents();
+        if (p.role === "Admin") renderAnalytics();
+      })
+      .withFailureHandler(function(err) {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+        showToast(err.message);
+      })
+      .toggleEventRsvp({
+        eventId: eventId,
+        action: action,
+        name: p.name,
+        email: p.email,
+        dept: p.dept || (p.role === "Admin" ? "Admin" : ""),
+        batch: p.batch || "",
+        phone: p.phone || "",
+        guests: gEl ? gEl.value : 0,
+        foodPref: fEl ? fEl.value : "Veg"
+      });
+  }
+
+  function handleToggleEventStatus(eventId) {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showToast(res.message);
+        if (res.success) {
+          for (var i = 0; i < state.events.length; i++) {
+            if (state.events[i].id === eventId) { state.events[i].status = res.status; break; }
+          }
+          renderEvents();
+        }
+      })
+      .withFailureHandler(function(err) { showToast(err.message); })
+      .toggleEventStatus(eventId, state.profile.role, state.profile.email);
+  }
+
+  function handleDeleteEvent(eventId) {
+    if (!confirm("Delete this event and all its RSVPs?")) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showToast(res.message);
+        if (res.success) {
+          state.events = state.events.filter(function(ev) { return ev.id !== eventId; });
+          renderEvents();
+          renderAnalytics();
+        }
+      })
+      .withFailureHandler(function(err) { showToast(err.message); })
+      .deleteEvent(eventId, state.profile.role, state.profile.email);
+  }
+
+  function exportEventAttendeesCSV(eventId) {
+    var ev = null;
+    for (var i = 0; i < state.events.length; i++) {
+      if (state.events[i].id === eventId) { ev = state.events[i]; break; }
+    }
+    if (!ev || !ev.rsvps || !ev.rsvps.length) return showToast("No RSVPs to export for this event.");
+
+    var headers = ["RSVP_ID","Member_Name","Email","Department","Batch","Phone","Guests","Total_Headcount","Meal_Preference","RSVP_On"];
+    var rows = ev.rsvps.map(function(r) {
+      var headcount = 1 + (Number(r.guests) || 0);
+      return [r.id, r.name, r.email, r.dept, r.batch, r.phone, r.guests, headcount, r.foodPref, r.rsvpOn]
+        .map(function(v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(",");
+    });
+    var blob = new Blob([[headers.join(",")].concat(rows).join("\n")], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "SIT_Event_Attendees_" + ev.title.replace(/[^a-zA-Z0-9]/g, "_") + ".csv";
+    a.click();
+  }
+
+  // ===== ADMIN ANALYTICS DASHBOARD =====
+  function countByField(list, keyFn) {
+    var map = {};
+    for (var i = 0; i < list.length; i++) {
+      var k = String(keyFn(list[i]) || "").trim();
+      if (!k) continue;
+      map[k] = (map[k] || 0) + 1;
+    }
+    return map;
+  }
+
+  function buildBarPanel(title, mapObj, options) {
+    var opts = options || {};
+    var entries = Object.keys(mapObj).map(function(k) { return [k, mapObj[k]]; });
+    if (opts.sortByKeyDesc) {
+      entries.sort(function(a, b) { return String(b[0]).localeCompare(String(a[0])); });
+    } else {
+      entries.sort(function(a, b) { return b[1] - a[1]; });
+    }
+    if (opts.limit && entries.length > opts.limit) entries = entries.slice(0, opts.limit);
+
+    var total = 0;
+    var maxVal = 1;
+    for (var i = 0; i < entries.length; i++) {
+      total += entries[i][1];
+      if (entries[i][1] > maxVal) maxVal = entries[i][1];
+    }
+
+    var body = "";
+    if (!entries.length) {
+      body = '<p style="font-size:12.5px; color:var(--muted);">No data available yet.</p>';
+    } else {
+      for (var j = 0; j < entries.length; j++) {
+        var label = entries[j][0];
+        var val = entries[j][1];
+        var pct = Math.round((val / maxVal) * 100);
+        var share = total ? Math.round((val / total) * 100) : 0;
+        body += '<div class="stat-row">'
+          + '<div class="stat-row-head"><span><b>' + esc(label) + '</b></span><span>' + val + ' (' + share + '%)</span></div>'
+          + '<div class="stat-bar-bg"><div class="stat-bar-fill ' + (opts.color || '') + '" style="width:' + pct + '%;"></div></div>'
+          + '</div>';
+      }
+    }
+    return '<div class="stat-panel"><h4>' + esc(title) + '</h4>' + body + '</div>';
+  }
+
+  function renderAnalytics() {
+    var kpiEl = document.getElementById("analyticsKpiGrid");
+    var chartsEl = document.getElementById("analyticsChartsGrid");
+    if (!kpiEl || !chartsEl) return;
+
+    var all = Array.isArray(state.allApplications) ? state.allApplications : [];
+    var approved = all.filter(function(a) { return a.appStatus === "Approved"; });
+    var pendAcc = all.filter(function(a) { return a.appStatus === "Pending_Accounts"; });
+    var pendAdm = all.filter(function(a) { return a.appStatus === "Pending_Admin"; });
+    var rejected = all.filter(function(a) { return a.appStatus === "Rejected_Accounts" || a.appStatus === "Rejected_Admin"; });
+    var notSub = all.filter(function(a) { return a.appStatus === "Not_Submitted"; });
+
+    var verifiedFee = 0;
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].appStatus === "Approved" || all[i].appStatus === "Pending_Admin") {
+        verifiedFee += (Number(all[i].paymentAmount) || 500);
+      }
+    }
+
+    var totalEvents = Array.isArray(state.events) ? state.events.length : 0;
+    var totalRsvps = 0;
+    if (Array.isArray(state.events)) {
+      for (var e = 0; e < state.events.length; e++) {
+        totalRsvps += Array.isArray(state.events[e].rsvps) ? state.events[e].rsvps.length : 0;
+      }
+    }
+    var totalJobs = Array.isArray(state.jobs) ? state.jobs.length : 0;
+    var totalMentoring = Array.isArray(state.mentoring) ? state.mentoring.length : 0;
+
+    kpiEl.innerHTML = ''
+      + '<div class="kpi-card green"><div class="kpi-val">' + approved.length + '</div><div class="kpi-label">Approved Lifetime Members</div></div>'
+      + '<div class="kpi-card gold"><div class="kpi-val">₹' + verifiedFee.toLocaleString("en-IN") + '</div><div class="kpi-label">Verified Membership Fee</div></div>'
+      + '<div class="kpi-card blue"><div class="kpi-val">' + pendAdm.length + '</div><div class="kpi-label">Pending Admin Approval</div></div>'
+      + '<div class="kpi-card"><div class="kpi-val">' + pendAcc.length + '</div><div class="kpi-label">Pending Accounts Check</div></div>'
+      + '<div class="kpi-card"><div class="kpi-val">' + all.length + '</div><div class="kpi-label">Total Portal Sign-Ups</div></div>'
+      + '<div class="kpi-card red"><div class="kpi-val">' + rejected.length + '</div><div class="kpi-label">Rejected Applications</div></div>';
+
+    var deptMap = countByField(approved, function(a) { return a.dept; });
+    var batchMap = countByField(approved, function(a) { return a.batch; });
+    var cityMap = countByField(approved, function(a) { return a.city; });
+    var compMap = countByField(approved, function(a) { return a.company; });
+    var bloodMap = countByField(approved, function(a) { return a.bloodGroup; });
+    var funnelMap = {
+      "Approved Lifetime Members": approved.length,
+      "Accounts Verified (Pending Admin)": pendAdm.length,
+      "Pending Accounts Verification": pendAcc.length,
+      "Signed Up (Form Pending)": notSub.length,
+      "Rejected": rejected.length
+    };
+
+    var engagementHtml = '<div class="stat-panel"><h4>Community Engagement</h4>'
+      + '<div class="stat-row-head" style="padding:6px 0; border-bottom:1px solid var(--border);"><span>Active Job &amp; Referral Posts</span><b>' + totalJobs + '</b></div>'
+      + '<div class="stat-row-head" style="padding:6px 0; border-bottom:1px solid var(--border);"><span>Project Mentoring Listings</span><b>' + totalMentoring + '</b></div>'
+      + '<div class="stat-row-head" style="padding:6px 0; border-bottom:1px solid var(--border);"><span>Published Alumni Events</span><b>' + totalEvents + '</b></div>'
+      + '<div class="stat-row-head" style="padding:6px 0;"><span>Total Event RSVPs</span><b>' + totalRsvps + '</b></div>'
+      + '</div>';
+
+    chartsEl.innerHTML = ''
+      + buildBarPanel("Department-Wise Lifetime Members", deptMap, {})
+      + buildBarPanel("Batch-Wise (Passing Out Year)", batchMap, { sortByKeyDesc: true, limit: 12, color: "gold" })
+      + buildBarPanel("Top Alumni Cities", cityMap, { limit: 8, color: "green" })
+      + buildBarPanel("Top Organizations / Universities", compMap, { limit: 8 })
+      + buildBarPanel("Blood Group Distribution", bloodMap, { color: "red" })
+      + buildBarPanel("Application Pipeline Status", funnelMap, { color: "gold" })
+      + engagementHtml;
+  }
+
+  function exportAnalyticsCSV() {
+    var all = Array.isArray(state.allApplications) ? state.allApplications : [];
+    var approved = all.filter(function(a) { return a.appStatus === "Approved"; });
+    var pendAcc = all.filter(function(a) { return a.appStatus === "Pending_Accounts"; }).length;
+    var pendAdm = all.filter(function(a) { return a.appStatus === "Pending_Admin"; }).length;
+    var fee = 0;
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].appStatus === "Approved" || all[i].appStatus === "Pending_Admin") fee += (Number(all[i].paymentAmount) || 500);
+    }
+
+    var lines = [];
+    lines.push("Section,Metric / Category,Count / Value");
+    lines.push('"Summary","Total Portal Sign-Ups",' + all.length);
+    lines.push('"Summary","Approved Lifetime Members",' + approved.length);
+    lines.push('"Summary","Pending Admin Approval",' + pendAdm);
+    lines.push('"Summary","Pending Accounts Verification",' + pendAcc);
+    lines.push('"Summary","Verified Membership Fee (INR)",' + fee);
+    lines.push('"Summary","Published Jobs",' + (state.jobs ? state.jobs.length : 0));
+    lines.push('"Summary","Project Mentoring Listings",' + (state.mentoring ? state.mentoring.length : 0));
+    lines.push('"Summary","Published Events",' + (state.events ? state.events.length : 0));
+
+    function appendSection(secName, mapObj) {
+      Object.keys(mapObj).sort().forEach(function(k) {
+        lines.push('"' + secName + '","' + String(k).replace(/"/g, '""') + '",' + mapObj[k]);
+      });
+    }
+
+    appendSection("Department (Approved)", countByField(approved, function(a) { return a.dept; }));
+    appendSection("Batch (Approved)", countByField(approved, function(a) { return a.batch; }));
+    appendSection("City (Approved)", countByField(approved, function(a) { return a.city; }));
+    appendSection("Blood Group (Approved)", countByField(approved, function(a) { return a.bloodGroup; }));
+
+    var blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "SIT_Alums_Analytics_Report.csv";
+    a.click();
   }
 
   function exportCSV(mode) {
