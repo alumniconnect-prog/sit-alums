@@ -163,6 +163,15 @@
     .stat-bar-fill.green { background: linear-gradient(90deg, #166534, #22c55e); }
     .stat-bar-fill.red { background: linear-gradient(90deg, #991b1b, #ef4444); }
 
+    /* Event Invitation Card Upload & Thumbnail Preview */
+    .ev-upload-preview { display: none; margin-top: 10px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .ev-upload-thumb { display: block; width: 100%; max-width: 440px; max-height: 280px; object-fit: contain; margin: 0 auto 8px auto; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .ev-upload-pdf { display: block; width: 100%; max-width: 440px; height: 280px; margin: 0 auto 8px auto; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; }
+
+    .ev-poster-wrap { position: relative; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 8px; cursor: zoom-in; text-align: center; transition: box-shadow 0.15s, transform 0.15s; }
+    .ev-poster-wrap:hover { box-shadow: 0 6px 18px rgba(15, 28, 77, 0.12); transform: translateY(-1px); }
+    .ev-poster-thumb { display: block; width: 100%; height: 240px; object-fit: contain; border-radius: 8px; background: #f8fafc; }
+    .ev-poster-hint { font-size: 11px; font-weight: 600; color: var(--navy-mid); margin-top: 6px; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px; }
 
 
     #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 11px 22px; border-radius: 10px; font-size: 13px; font-weight: 500; display: none; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
@@ -706,6 +715,19 @@
         <label>Event Details &amp; Agenda</label>
         <textarea id="evDesc" rows="2" placeholder="Schedule highlights, dress code, lunch/dinner info..."></textarea>
       </div>
+            <div class="input-box" style="margin-bottom:14px;">
+        <label>Invitation Card / Event Flyer (Optional — JPG, PNG, or PDF)</label>
+        <input type="file" id="evPoster" accept="image/jpeg,image/png,application/pdf" onchange="previewEventInvite(this)">
+        <div id="evPosterPreviewBox" class="ev-upload-preview">
+          <img id="evPosterPreviewImg" class="ev-upload-thumb" style="display:none;" alt="Invitation Card Preview">
+          <iframe id="evPosterPreviewPdf" class="ev-upload-pdf" style="display:none;" title="Invitation PDF Preview"></iframe>
+          <div style="display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; font-size:12px; color:#475569;">
+            <span id="evPosterFileName"></span>
+            <button type="button" class="link-btn" style="color:var(--danger);" onclick="clearEventInvite()">✕ Remove File</button>
+          </div>
+        </div>
+      </div>
+
       <button id="btnCreateEvent" type="submit" class="btn btn-success">Publish Event</button>
     </form>
 
@@ -771,10 +793,24 @@
     <span style="font-size:11.5px; color:var(--muted);">Scan with GPay, PhonePe, Paytm, or any UPI app • Click outside or press Esc to close</span>
   </div>
 </div>
+<!-- ==================== EVENT INVITATION ZOOM MODAL ==================== -->
+<div id="inviteZoomModal" class="modal-backdrop" onclick="if(event.target===this) closeInviteZoom();">
+  <div class="qr-zoom-box">
+    <div style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+      <b id="inviteZoomTitle" style="color:var(--navy); font-size:14px;">Event Invitation Card</b>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a id="inviteZoomOrigLink" href="#" target="_blank" class="btn btn-primary" style="padding:6px 12px; font-size:12px; text-decoration:none;">Open Original ↗</a>
+        <button type="button" class="btn btn-light" style="padding:6px 12px; font-size:12px;" onclick="closeInviteZoom()">✕ Close</button>
+      </div>
+    </div>
+    <img id="inviteZoomImg" class="qr-zoom-img" alt="Event Invitation Full View">
+    <span style="font-size:11.5px; color:var(--muted);">Click outside or press Esc to close</span>
+  </div>
+</div>
 
 <script>
   // PASTE YOUR NEW APPS SCRIPT /exec URL INSIDE THE QUOTES BELOW
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbyadoeHxdau6snYYe1JhxzA-T1vLA1kGufgtGFzR7GGBxfZwVECCcHlY399oDd8cpYp/exec";
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbx4p5XPlmVBtVwGjvFTmLqwVSQpANFdtRaWy2B-BugtjtxyTgV9Nc5__N_avghKWdk5/exec";
 
   (function initApiBridge() {
     if (typeof google !== "undefined" && google.script && google.script.run) return;
@@ -2186,6 +2222,93 @@
     return iso;
   }
 
+    function previewEventInvite(input) {
+    var file = input && input.files ? input.files[0] : null;
+    if (!file) return clearEventInvite();
+
+    var isPdf = (file.type === "application/pdf");
+    if (isPdf && file.size > 5 * 1024 * 1024) {
+      showToast("Invitation PDF must be under 5 MB.");
+      return clearEventInvite();
+    }
+    if (!isPdf && file.size > 10 * 1024 * 1024) {
+      showToast("Invitation image is too large (max 10 MB).");
+      return clearEventInvite();
+    }
+
+    var box = document.getElementById("evPosterPreviewBox");
+    var imgEl = document.getElementById("evPosterPreviewImg");
+    var pdfEl = document.getElementById("evPosterPreviewPdf");
+    var nameEl = document.getElementById("evPosterFileName");
+
+    if (window._evPreviewBlobUrl) {
+      URL.revokeObjectURL(window._evPreviewBlobUrl);
+      window._evPreviewBlobUrl = null;
+    }
+
+    nameEl.textContent = file.name + " (" + (file.size / 1024).toFixed(0) + " KB)";
+    box.style.display = "block";
+
+    if (isPdf) {
+      imgEl.style.display = "none";
+      window._evPreviewBlobUrl = URL.createObjectURL(file);
+      pdfEl.src = window._evPreviewBlobUrl;
+      pdfEl.style.display = "block";
+    } else {
+      pdfEl.style.display = "none";
+      pdfEl.src = "";
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        imgEl.src = ev.target.result;
+        imgEl.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function clearEventInvite() {
+    var inp = document.getElementById("evPoster");
+    if (inp) inp.value = "";
+    var box = document.getElementById("evPosterPreviewBox");
+    if (box) box.style.display = "none";
+    var imgEl = document.getElementById("evPosterPreviewImg");
+    if (imgEl) { imgEl.src = ""; imgEl.style.display = "none"; }
+    var pdfEl = document.getElementById("evPosterPreviewPdf");
+    if (pdfEl) { pdfEl.src = ""; pdfEl.style.display = "none"; }
+    if (window._evPreviewBlobUrl) {
+      URL.revokeObjectURL(window._evPreviewBlobUrl);
+      window._evPreviewBlobUrl = null;
+    }
+  }
+
+  function openInviteZoomById(eventId) {
+    var ev = null;
+    for (var i = 0; i < state.events.length; i++) {
+      if (state.events[i].id === eventId) { ev = state.events[i]; break; }
+    }
+    if (!ev || !ev.posterFileId) return;
+
+    if (ev.posterMime === "application/pdf") {
+      window.open(ev.posterUrl || ("https://drive.google.com/file/d/" + ev.posterFileId + "/view"), "_blank");
+      return;
+    }
+
+    var highResSrc = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(ev.posterFileId) + "&sz=w1600";
+    document.getElementById("inviteZoomTitle").textContent = ev.title || "Event Invitation Card";
+    document.getElementById("inviteZoomOrigLink").href = ev.posterUrl || highResSrc;
+    document.getElementById("inviteZoomImg").src = highResSrc;
+    document.getElementById("inviteZoomModal").style.display = "flex";
+  }
+
+  function closeInviteZoom() {
+    var m = document.getElementById("inviteZoomModal");
+    if (m) m.style.display = "none";
+  }
+
+  document.addEventListener("keydown", function(ev) {
+    if (ev.key === "Escape") closeInviteZoom();
+  });
+
   function renderEvents() {
     var el = document.getElementById("eventsGrid");
     if (!el) return;
@@ -2226,6 +2349,17 @@
       var venueHtml = String(ev.venue || "").indexOf("http") === 0
         ? ('<a href="' + esc(ev.venue) + '" target="_blank" style="color:var(--navy-mid); font-weight:600;">Join / Location Link ↗</a>')
         : esc(ev.venue);
+
+      var posterHtml = "";
+      if (ev.posterFileId) {
+        var isPdf = (ev.posterMime === "application/pdf");
+        var thumbSrc = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(ev.posterFileId) + "&sz=w1000";
+        var hintLabel = isPdf ? "Open Full Invitation PDF ↗" : "Click Invitation Card to Zoom";
+        posterHtml = '<div class="ev-poster-wrap" onclick="openInviteZoomById(\'' + esc(ev.id) + '\')" title="' + esc(hintLabel) + '">'
+          + '<img class="ev-poster-thumb" src="' + esc(thumbSrc) + '" alt="Invitation Card" onerror="this.style.display=\'none\'">'
+          + '<div class="ev-poster-hint">' + esc(hintLabel) + '</div>'
+          + '</div>';
+      }
 
       var rsvpArea = "";
       if (myRsvp) {
@@ -2274,6 +2408,7 @@
         + '<span class="badge ' + (isClosed ? 'badge-err' : 'badge-ok') + '">' + esc(ev.status || "Open") + ' • ' + rsvps.length + ' RSVPs (' + totalPeople + ' total)</span>'
         + '</div>'
         + '<h4 style="color:var(--navy);">' + esc(ev.title) + '</h4>'
+        + posterHtml
         + '<div style="font-size:12.5px; color:#334155; line-height:1.5;">'
         + '<b>Date &amp; Time:</b> ' + esc(formatDisplayDate(ev.eventDate)) + ' • ' + esc(ev.eventTime) + '<br>'
         + '<b>Venue:</b> ' + venueHtml
@@ -2287,37 +2422,60 @@
 
   function handleCreateEvent(e) {
     e.preventDefault();
+    var posterFile = document.getElementById("evPoster").files[0];
+    if (posterFile) {
+      var isPdf = (posterFile.type === "application/pdf");
+      if (isPdf && posterFile.size > 5 * 1024 * 1024) return showToast("Invitation PDF must be under 5 MB.");
+      if (!isPdf && posterFile.size > 10 * 1024 * 1024) return showToast("Invitation image is too large (max 10 MB).");
+    }
+
     var btn = document.getElementById("btnCreateEvent");
-    btn.disabled = true; btn.textContent = "Publishing...";
-    google.script.run
-      .withSuccessHandler(function(res) {
-        btn.disabled = false; btn.textContent = "Publish Event";
-        showToast(res.message);
-        if (res.success && res.event) {
-          if (!Array.isArray(state.events)) state.events = [];
-          state.events.unshift(res.event);
-          e.target.reset();
-          toggleEventForm();
-          renderEvents();
-          if (state.profile.role === "Admin") renderAnalytics();
-        }
-      })
-      .withFailureHandler(function(err) {
-        btn.disabled = false; btn.textContent = "Publish Event";
-        showToast(err.message);
-      })
-      .createEvent({
-        createdRole: state.profile.role,
-        createdEmail: state.profile.email,
-        createdBy: state.profile.name,
-        title: document.getElementById("evTitle").value,
-        category: document.getElementById("evCategory").value,
-        eventDate: document.getElementById("evDate").value,
-        eventTime: document.getElementById("evTime").value,
-        venue: document.getElementById("evVenue").value,
-        description: document.getElementById("evDesc").value
-      });
+    btn.disabled = true;
+    btn.textContent = posterFile ? "Uploading Invitation & Publishing..." : "Publishing...";
+
+    var payload = {
+      createdRole: state.profile.role,
+      createdEmail: state.profile.email,
+      createdBy: state.profile.name,
+      title: document.getElementById("evTitle").value,
+      category: document.getElementById("evCategory").value,
+      eventDate: document.getElementById("evDate").value,
+      eventTime: document.getElementById("evTime").value,
+      venue: document.getElementById("evVenue").value,
+      description: document.getElementById("evDesc").value
+    };
+
+    var filePromise = posterFile ? compressImageToBase64(posterFile, 1600, 0.85) : Promise.resolve(null);
+    filePromise.then(function(fileObj) {
+      if (fileObj) {
+        payload.posterBase64 = fileObj.base64;
+        payload.posterMime = fileObj.mime;
+      }
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = "Publish Event";
+          showToast(res.message);
+          if (res.success && res.event) {
+            if (!Array.isArray(state.events)) state.events = [];
+            state.events.unshift(res.event);
+            e.target.reset();
+            clearEventInvite();
+            toggleEventForm();
+            renderEvents();
+            if (state.profile.role === "Admin") renderAnalytics();
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.textContent = "Publish Event";
+          showToast(err.message);
+        })
+        .createEvent(payload);
+    }).catch(function(err) {
+      btn.disabled = false; btn.textContent = "Publish Event";
+      showToast("File read error: " + err.message);
+    });
   }
+
 
   function handleEventRsvp(eventId, idx, action, btnEl) {
     var origText = btnEl ? btnEl.textContent : "";
