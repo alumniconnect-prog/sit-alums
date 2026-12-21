@@ -172,6 +172,18 @@
     .ev-poster-wrap:hover { box-shadow: 0 6px 18px rgba(15, 28, 77, 0.12); transform: translateY(-1px); }
     .ev-poster-thumb { display: block; width: 100%; height: 240px; object-fit: contain; border-radius: 8px; background: #f8fafc; }
     .ev-poster-hint { font-size: 11px; font-weight: 600; color: var(--navy-mid); margin-top: 6px; text-decoration: underline; display: inline-flex; align-items: center; gap: 4px; }
+        /* Job Document Upload & Preview */
+    .job-doc-preview { display: none; margin-top: 10px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+    .job-doc-thumb-lg { display: block; width: 100%; max-width: 420px; max-height: 260px; object-fit: contain; margin: 0 auto 8px auto; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; }
+    .job-doc-frame-sm { display: block; width: 100%; max-width: 420px; height: 260px; margin: 0 auto 8px auto; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; }
+    .job-doc-badge-box { display: none; align-items: center; justify-content: center; gap: 10px; background: #eff6ff; border: 1px dashed var(--navy-mid); border-radius: 10px; padding: 14px; margin-bottom: 8px; color: var(--navy); font-size: 13px; font-weight: 600; }
+
+    .job-attach-card { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .job-attach-thumb { display: block; width: 100%; height: 170px; object-fit: contain; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; cursor: zoom-in; }
+    .job-attach-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+    .job-doc-modal-box { background: #fff; border-radius: 16px; padding: 18px; width: 92vw; max-width: 860px; max-height: 92vh; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+    .job-doc-modal-frame { width: 100%; height: 74vh; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+
 
 
     #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 11px 22px; border-radius: 10px; font-size: 13px; font-weight: 500; display: none; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
@@ -567,6 +579,23 @@
         <div class="input-box"><label>Apply Link / Email *</label><input id="jLink" required></div>
       </div>
       <div class="input-box" style="margin-bottom:12px;"><label>Description</label><textarea id="jDesc" rows="2"></textarea></div>
+            <div class="input-box" style="margin-bottom:14px;">
+        <label>Upload Job Description / Brochure (Optional — PDF, JPG, PNG, DOC, DOCX)</label>
+        <input type="file" id="jDoc" accept="application/pdf,image/jpeg,image/png,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="previewJobDoc(this)">
+        <div id="jDocPreviewBox" class="job-doc-preview">
+          <img id="jDocPreviewImg" class="job-doc-thumb-lg" style="display:none;" alt="Job Document Preview">
+          <iframe id="jDocPreviewPdf" class="job-doc-frame-sm" style="display:none;" title="Job PDF Preview"></iframe>
+          <div id="jDocPreviewWord" class="job-doc-badge-box">
+            <span class="material-icons-round" style="font-size:24px;">description</span>
+            <span id="jDocWordLabel">Document ready to upload (live preview opens via Drive viewer after publishing)</span>
+          </div>
+          <div style="display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; font-size:12px; color:#475569;">
+            <span id="jDocFileName"></span>
+            <button type="button" class="link-btn" style="color:var(--danger);" onclick="clearJobDoc()">✕ Remove File</button>
+          </div>
+        </div>
+      </div>
+
       <button id="btnPostJob" type="submit" class="btn btn-success">Publish Opening</button>
     </form>
     <div id="jobsGrid" class="card-grid"></div>
@@ -807,10 +836,25 @@
     <span style="font-size:11.5px; color:var(--muted);">Click outside or press Esc to close</span>
   </div>
 </div>
+<!-- ==================== JOB DOCUMENT PREVIEW MODAL ==================== -->
+<div id="jobDocModal" class="modal-backdrop" onclick="if(event.target===this) closeJobDocModal();">
+  <div class="job-doc-modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+      <b id="jobDocModalTitle" style="color:var(--navy); font-size:14px;">Job Document Preview</b>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <a id="jobDocModalOpenLink" href="#" target="_blank" class="btn btn-primary" style="padding:6px 12px; font-size:12px; text-decoration:none;">Open / Download ↗</a>
+        <button type="button" class="btn btn-light" style="padding:6px 12px; font-size:12px;" onclick="closeJobDocModal()">✕ Close</button>
+      </div>
+    </div>
+    <img id="jobDocModalImg" class="qr-zoom-img" style="display:none; margin:0 auto;" alt="Job Document Image">
+    <iframe id="jobDocModalFrame" class="job-doc-modal-frame" style="display:none;" title="Job Document Viewer"></iframe>
+    <span style="font-size:11.5px; color:var(--muted); text-align:center;">Click outside or press Esc to close</span>
+  </div>
+</div>
 
 <script>
   // PASTE YOUR NEW APPS SCRIPT /exec URL INSIDE THE QUOTES BELOW
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbx4p5XPlmVBtVwGjvFTmLqwVSQpANFdtRaWy2B-BugtjtxyTgV9Nc5__N_avghKWdk5/exec";
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbylQ2MLzan7jO0kzHUuRv4b2hqsnCWCbaRCrRAyuGJO5_43-1guPwXvoHivq3IwvSAx/exec";
 
   (function initApiBridge() {
     if (typeof google !== "undefined" && google.script && google.script.run) return;
@@ -1775,7 +1819,117 @@
     f.style.display = f.style.display === "none" ? "block" : "none";
   }
 
-    function renderJobs() {
+      function previewJobDoc(input) {
+    var file = input && input.files ? input.files[0] : null;
+    if (!file) return clearJobDoc();
+
+    var isImg = (file.type && file.type.indexOf("image/") === 0);
+    var isPdf = (file.type === "application/pdf" || /\.pdf$/i.test(file.name));
+    if (isImg && file.size > 10 * 1024 * 1024) {
+      showToast("Image file is too large (max 10 MB).");
+      return clearJobDoc();
+    }
+    if (!isImg && file.size > 5 * 1024 * 1024) {
+      showToast("Document file must be under 5 MB.");
+      return clearJobDoc();
+    }
+
+    var box = document.getElementById("jDocPreviewBox");
+    var imgEl = document.getElementById("jDocPreviewImg");
+    var pdfEl = document.getElementById("jDocPreviewPdf");
+    var wordEl = document.getElementById("jDocPreviewWord");
+    var nameEl = document.getElementById("jDocFileName");
+
+    if (window._jobDocBlobUrl) {
+      URL.revokeObjectURL(window._jobDocBlobUrl);
+      window._jobDocBlobUrl = null;
+    }
+
+    imgEl.style.display = "none";
+    pdfEl.style.display = "none";
+    pdfEl.src = "";
+    wordEl.style.display = "none";
+
+    nameEl.textContent = file.name + " (" + (file.size / 1024).toFixed(0) + " KB)";
+    box.style.display = "block";
+
+    if (isImg) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        imgEl.src = ev.target.result;
+        imgEl.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    } else if (isPdf) {
+      window._jobDocBlobUrl = URL.createObjectURL(file);
+      pdfEl.src = window._jobDocBlobUrl;
+      pdfEl.style.display = "block";
+    } else {
+      document.getElementById("jDocWordLabel").textContent = file.name + " — ready to upload (live viewer available after publishing)";
+      wordEl.style.display = "flex";
+    }
+  }
+
+  function clearJobDoc() {
+    var inp = document.getElementById("jDoc");
+    if (inp) inp.value = "";
+    var box = document.getElementById("jDocPreviewBox");
+    if (box) box.style.display = "none";
+    var imgEl = document.getElementById("jDocPreviewImg");
+    if (imgEl) { imgEl.src = ""; imgEl.style.display = "none"; }
+    var pdfEl = document.getElementById("jDocPreviewPdf");
+    if (pdfEl) { pdfEl.src = ""; pdfEl.style.display = "none"; }
+    var wordEl = document.getElementById("jDocPreviewWord");
+    if (wordEl) wordEl.style.display = "none";
+    if (window._jobDocBlobUrl) {
+      URL.revokeObjectURL(window._jobDocBlobUrl);
+      window._jobDocBlobUrl = null;
+    }
+  }
+
+  function openJobDocModal(jobId) {
+    var job = null;
+    for (var i = 0; i < state.jobs.length; i++) {
+      if (state.jobs[i].id === jobId) { job = state.jobs[i]; break; }
+    }
+    if (!job || !job.docFileId) return;
+
+    var imgEl = document.getElementById("jobDocModalImg");
+    var frameEl = document.getElementById("jobDocModalFrame");
+    var openLink = document.getElementById("jobDocModalOpenLink");
+    var titleEl = document.getElementById("jobDocModalTitle");
+
+    titleEl.textContent = (job.title ? job.title + " — " : "") + (job.docName || "Attached Document");
+    openLink.href = job.docUrl || ("https://drive.google.com/file/d/" + encodeURIComponent(job.docFileId) + "/view");
+
+    var isImg = (job.docMime && job.docMime.indexOf("image/") === 0);
+    if (isImg) {
+      frameEl.style.display = "none";
+      frameEl.src = "";
+      imgEl.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(job.docFileId) + "&sz=w1600";
+      imgEl.style.display = "block";
+    } else {
+      imgEl.style.display = "none";
+      imgEl.src = "";
+      frameEl.src = "https://drive.google.com/file/d/" + encodeURIComponent(job.docFileId) + "/preview";
+      frameEl.style.display = "block";
+    }
+
+    document.getElementById("jobDocModal").style.display = "flex";
+  }
+
+  function closeJobDocModal() {
+    var m = document.getElementById("jobDocModal");
+    if (m) m.style.display = "none";
+    var frameEl = document.getElementById("jobDocModalFrame");
+    if (frameEl) frameEl.src = "";
+  }
+
+  document.addEventListener("keydown", function(ev) {
+    if (ev.key === "Escape") closeJobDocModal();
+  });
+
+  function renderJobs() {
     var el = document.getElementById("jobsGrid");
     if (!el) return;
     if (!state.jobs.length) {
@@ -1798,6 +1952,23 @@
       var deleteBtn = canDelete
         ? ('<button type="button" class="link-btn" style="color:var(--danger); font-size:11.5px;" onclick="handleDeleteJob(\'' + esc(j.id) + '\')">Delete</button>')
         : "";
+
+      var docHtml = "";
+      if (j.docFileId) {
+        var isImgOrPdf = (j.docMime && (j.docMime.indexOf("image/") === 0 || j.docMime === "application/pdf"));
+        var thumbUrl = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(j.docFileId) + "&sz=w800";
+        var viewUrl = j.docUrl || ("https://drive.google.com/file/d/" + encodeURIComponent(j.docFileId) + "/view");
+        docHtml = '<div class="job-attach-card">'
+          + (isImgOrPdf
+            ? ('<img class="job-attach-thumb" src="' + esc(thumbUrl) + '" alt="Job Document Thumbnail" onclick="openJobDocModal(\'' + esc(j.id) + '\')" onerror="this.style.display=\'none\'">')
+            : '')
+          + '<div class="job-attach-bar">'
+          + '<span style="color:var(--navy); font-weight:600; word-break:break-word;">📎 ' + esc(j.docName || "Attached Document") + '</span>'
+          + '<div style="display:flex; gap:10px; align-items:center;">'
+          + '<button type="button" class="link-btn" style="font-size:12px;" onclick="openJobDocModal(\'' + esc(j.id) + '\')">Preview</button>'
+          + '<a href="' + esc(viewUrl) + '" target="_blank" style="color:var(--success); font-weight:600; font-size:12px;">Open ↗</a>'
+          + '</div></div></div>';
+      }
 
       var repliesHtml = "";
       if (replies.length) {
@@ -1823,6 +1994,7 @@
         + '<span class="badge badge-blue">' + esc(j.type) + '</span></div>'
         + '<div style="font-size:13px;"><b>' + esc(j.company) + '</b> • ' + esc(j.location) + '</div>'
         + '<p style="font-size:12.5px; color:#475569;">' + esc(j.description) + '</p>'
+        + docHtml
         + '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px; color:var(--muted);">'
         + '<span>Posted by ' + esc(j.postedBy) + ' (' + esc(j.postedOn) + ')</span>' + deleteBtn + '</div>'
         + '<div style="font-size:12.5px;">' + applyHtml + '</div>'
@@ -1839,47 +2011,70 @@
     el.innerHTML = html;
   }
 
-  function handleReplyJob(e, jobId, inputId, formEl) {
+  function handlePostJob(e) {
     e.preventDefault();
-    var inp = document.getElementById(inputId);
-    var msg = inp ? inp.value.trim() : "";
-    if (!msg) return;
+    var docFile = document.getElementById("jDoc").files[0];
+    if (docFile) {
+      var isImg = (docFile.type && docFile.type.indexOf("image/") === 0);
+      if (isImg && docFile.size > 10 * 1024 * 1024) return showToast("Image file is too large (max 10 MB).");
+      if (!isImg && docFile.size > 5 * 1024 * 1024) return showToast("Document file must be under 5 MB.");
+    }
 
-    var btn = formEl.querySelector('button[type="submit"]');
-    btn.disabled = true; btn.textContent = "...";
+    var btn = document.getElementById("btnPostJob");
+    btn.disabled = true;
+    btn.textContent = docFile ? "Uploading Document & Publishing..." : "Publishing...";
 
-    var p = state.profile;
-    var meta = (p.role === "Admin")
-      ? "Alumni Cell Admin"
-      : ((p.dept ? p.dept : "Alumni") + (p.batch ? " • Batch " + p.batch : ""));
+    var payload = {
+      postedBy: state.profile.name,
+      postedEmail: state.profile.email,
+      title: document.getElementById("jTitle").value,
+      company: document.getElementById("jCompany").value,
+      location: document.getElementById("jLoc").value,
+      type: document.getElementById("jType").value,
+      applyLink: document.getElementById("jLink").value,
+      description: document.getElementById("jDesc").value
+    };
 
-    google.script.run
-      .withSuccessHandler(function(res) {
-        btn.disabled = false; btn.textContent = "Reply";
-        showToast(res.message);
-        if (res.success && res.reply) {
-          for (var i = 0; i < state.jobs.length; i++) {
-            if (state.jobs[i].id === jobId) {
-              if (!Array.isArray(state.jobs[i].replies)) state.jobs[i].replies = [];
-              state.jobs[i].replies.push(res.reply);
-              break;
+    var docPromise = docFile
+      ? (docFile.type && docFile.type.indexOf("image/") === 0
+          ? compressImageToBase64(docFile, 1600, 0.85)
+          : readFileBase64(docFile))
+      : Promise.resolve(null);
+
+    docPromise.then(function(fileObj) {
+      if (fileObj) {
+        payload.docBase64 = fileObj.base64;
+        payload.docMime = fileObj.mime || docFile.type || "application/octet-stream";
+        payload.docName = docFile.name;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false; btn.textContent = "Publish Opening";
+          showToast(res.message);
+          if (res.success) {
+            e.target.reset();
+            clearJobDoc();
+            toggleJobForm();
+            if (res.job) {
+              state.jobs.unshift(res.job);
+              renderJobs();
+            } else {
+              loadPortal(state.profile.role, state.profile.email);
             }
           }
-          renderJobs();
-        }
-      })
-      .withFailureHandler(function(err) {
-        btn.disabled = false; btn.textContent = "Reply";
-        showToast(err.message);
-      })
-      .replyToJob({
-        jobId: jobId,
-        repliedBy: p.name,
-        repliedEmail: p.email,
-        meta: meta,
-        message: msg
-      });
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false; btn.textContent = "Publish Opening";
+          showToast(err.message);
+        })
+        .postJob(payload);
+    }).catch(function(err) {
+      btn.disabled = false; btn.textContent = "Publish Opening";
+      showToast("File read error: " + err.message);
+    });
   }
+
 
   function handleDeleteJob(jobId) {
     if (!confirm("Delete this job opening and all its replies?")) return;
