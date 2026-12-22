@@ -183,6 +183,26 @@
     .job-attach-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
     .job-doc-modal-box { background: #fff; border-radius: 16px; padding: 18px; width: 92vw; max-width: 860px; max-height: 92vh; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
     .job-doc-modal-frame { width: 100%; height: 74vh; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; }
+        /* Collapsed Job Card Styling */
+    .job-desc-clamp { font-size: 12.5px; color: #475569; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; }
+    .job-toggle-btn { width: 100%; background: #eef2ff; color: var(--navy); border: 1px solid #c7d2fe; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .job-toggle-btn:hover { background: #dbeafe; }
+
+    /* Split Meal Count Selector in Events RSVP */
+    .rsvp-meal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+    .rsvp-meal-cell { display: flex; flex-direction: column; gap: 3px; }
+    .rsvp-meal-cell label { font-size: 10.5px; font-weight: 700; color: #475569; }
+    .rsvp-meal-cell select { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; background: #fff; width: 100%; }
+    .dir-details { font-size: 12px; color: #334155; line-height: 1.6; border-top: 1px solid var(--border); padding-top: 8px; }
+    .dir-details a { color: var(--navy-mid); text-decoration: none; font-weight: 600; }
+    .dir-details a:hover { text-decoration: underline; }
+    .thread-wrap { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .thread-list { display: flex; flex-direction: column; gap: 6px; max-height: 180px; overflow-y: auto; }
+    .thread-item { background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; line-height: 1.45; }
+    .thread-meta { font-size: 10.5px; color: var(--muted); margin-bottom: 2px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .thread-form { display: flex; gap: 6px; margin-top: 2px; }
+    .thread-form input { flex: 1; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; outline: none; background: #fff; }
+    .thread-form input:focus { border-color: var(--navy-mid); }
 
 
 
@@ -547,9 +567,10 @@
   </div>
 
   <!-- ========== TAB 4: ALUMNI DIRECTORY ========== -->
-  <div id="dirTab" class="tab-panel card" style="display:none;">
-    <div class="grid" style="margin-bottom:18px;">
-      <div class="input-box"><label>Search Name / Company / City</label><input id="fSearch" placeholder="Instant search..." oninput="renderDirectory()"></div>
+<div id="dirTab" class="tab-panel card" style="display:none;">
+  <div class="grid" style="margin-bottom:18px;">
+    <div class="input-box"><label>Search Name / Phone / Email / Company / City</label><input id="fSearch" placeholder="Instant search..." oninput="renderDirectory()"></div>
+
       <div class="input-box">
         <label>Department</label>
         <select id="fDept" onchange="renderDirectory()">
@@ -571,6 +592,8 @@
       <button type="button" class="btn btn-primary" onclick="toggleJobForm()">+ Post an Opening</button>
     </div>
     <form id="jobForm" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:20px;" onsubmit="handlePostJob(event)">
+         
+
       <div class="grid" style="margin-bottom:12px;">
         <div class="input-box"><label>Job Role *</label><input id="jTitle" required></div>
         <div class="input-box"><label>Company *</label><input id="jCompany" required></div>
@@ -725,6 +748,11 @@
 
     <form id="eventForm" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:20px;" onsubmit="handleCreateEvent(event)">
       <div class="grid" style="margin-bottom:12px;">
+           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+     <b id="evFormHeading" style="color:var(--navy); font-size:14px;">Create New Event</b>
+     <button id="btnCancelEditEvent" type="button" class="link-btn" style="display:none; color:var(--danger);" onclick="cancelEditEvent()">Cancel Edit</button>
+   </div>
+
         <div class="input-box"><label>Event Title *</label><input id="evTitle" required placeholder="e.g., Annual SIT Alumni Meet 2027"></div>
         <div class="input-box">
           <label>Category</label>
@@ -790,6 +818,7 @@
     <div id="analyticsKpiGrid" class="kpi-grid"></div>
     <div id="analyticsChartsGrid" class="analytics-grid"></div>
   </div>
+</div>
 
 <!-- ==================== GMAIL OTP PASSWORD MODAL ==================== -->
 <div id="otpModal" class="modal-backdrop">
@@ -854,7 +883,7 @@
 
 <script>
   // PASTE YOUR NEW APPS SCRIPT /exec URL INSIDE THE QUOTES BELOW
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbylQ2MLzan7jO0kzHUuRv4b2hqsnCWCbaRCrRAyuGJO5_43-1guPwXvoHivq3IwvSAx/exec";
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbyLkEJXmyarTkmM1qVb3livJcx2RXZZzsNMvzyXI2e-myvp5vnG3oA0fzDMncww5v6E/exec";
 
   (function initApiBridge() {
     if (typeof google !== "undefined" && google.script && google.script.run) return;
@@ -865,7 +894,8 @@
    "updateMemberProfile", "accountsDecision", "adminDecision",
    "postJob", "replyToJob", "deleteJob",
    "postMentorItem", "replyMentorItem", "toggleMentorStatus", "deleteMentorItem",
-   "createEvent", "toggleEventRsvp", "toggleEventStatus", "deleteEvent"
+   "createEvent", "updateEvent", "toggleEventRsvp", "toggleEventStatus", "deleteEvent"
+
  ];
 
 
@@ -1771,53 +1801,8 @@
   }
 
   // ===== DIRECTORY, JOBS & PROFILE UPDATE =====
-  function renderDirectory() {
-    var sEl = document.getElementById("fSearch");
-    var dEl = document.getElementById("fDept");
-    var bEl = document.getElementById("fBatch");
-    var q = sEl ? sEl.value.toLowerCase() : "";
-    var dept = dEl ? dEl.value : "";
-    var batch = bEl ? bEl.value.trim().toLowerCase() : "";
-
-    var list = state.directory.filter(function(a) {
-      var mQ = !q || [a.name, a.company, a.city, a.designation].join(" ").toLowerCase().indexOf(q) !== -1;
-      var mD = !dept || a.dept === dept;
-      var mB = !batch || String(a.batch || "").toLowerCase().indexOf(batch) !== -1;
-      return mQ && mD && mB;
-    });
-
-    var el = document.getElementById("directoryGrid");
-    if (!el) return;
-    if (!list.length) {
-      el.innerHTML = '<p style="color:var(--muted); font-size:13px;">No verified lifetime members found.</p>';
-      return;
-    }
-
-    var html = "";
-    for (var i = 0; i < list.length; i++) {
-      var a = list[i];
-      var img = a.photoUrl || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(a.name));
-      var blood = a.bloodGroup ? '<span class="badge badge-blood" style="margin-left:4px;">' + esc(a.bloodGroup) + '</span>' : "";
-      var comp = a.company ? (' at <b>' + esc(a.company) + '</b>') : "";
-      var link = a.linkedin ? ('<a href="' + esc(a.linkedin) + '" target="_blank" style="font-size:12.5px; color:var(--navy-mid); font-weight:600;">LinkedIn Profile ↗</a>') : "";
-      html += '<div class="item-card">'
-        + '<div style="display:flex; gap:12px; align-items:center;">'
-        + '<img class="avatar" src="' + esc(img) + '">'
-        + '<div><h4 style="color:var(--navy);">' + esc(a.name) + '</h4>'
-        + '<span class="badge badge-blue">' + esc(a.dept) + ' • ' + esc(a.batch) + '</span>' + blood + '</div>'
-        + '</div>'
-        + '<div style="font-size:13px; color:#334155;"><b>' + esc(a.designation || "Lifetime Member") + '</b>' + comp + '<br>'
-        + '<span style="color:var(--muted);">📍 ' + esc(a.city || "-") + '</span></div>'
-        + link
-        + '</div>';
-    }
-    el.innerHTML = html;
-  }
-
-  function toggleJobForm() {
-    var f = document.getElementById("jobForm");
-    f.style.display = f.style.display === "none" ? "block" : "none";
-  }
+  
+  
 
       function previewJobDoc(input) {
     var file = input && input.files ? input.files[0] : null;
@@ -1929,6 +1914,71 @@
     if (ev.key === "Escape") closeJobDocModal();
   });
 
+    // ===== ALUMNI DIRECTORY (FULL MEMBER DETAILS) =====
+  function renderDirectory() {
+    var sEl = document.getElementById("fSearch");
+    var dEl = document.getElementById("fDept");
+    var bEl = document.getElementById("fBatch");
+    var q = sEl ? sEl.value.toLowerCase() : "";
+    var dept = dEl ? dEl.value : "";
+    var batch = bEl ? bEl.value.trim().toLowerCase() : "";
+
+    var list = state.directory.filter(function(a) {
+      var haystack = [a.name, a.membershipNo, a.phone, a.email, a.company, a.city, a.designation, a.bloodGroup, a.permanentAddress].join(" ").toLowerCase();
+      var mQ = !q || haystack.indexOf(q) !== -1;
+      var mD = !dept || a.dept === dept;
+      var mB = !batch || String(a.batch || "").toLowerCase().indexOf(batch) !== -1;
+      return mQ && mD && mB;
+    });
+
+    var el = document.getElementById("directoryGrid");
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = '<p style="color:var(--muted); font-size:13px;">No verified lifetime members found.</p>';
+      return;
+    }
+
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      var img = a.photoUrl || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(a.name));
+      var blood = a.bloodGroup ? '<span class="badge badge-blood" style="margin-left:4px;">' + esc(a.bloodGroup) + '</span>' : "";
+      var memIdRow = a.membershipNo ? ('<div><b>Member ID:</b> ' + esc(a.membershipNo) + '</div>') : "";
+      var workText = a.company ? (esc(a.designation || "Member") + ' at <b>' + esc(a.company) + '</b>') : esc(a.designation || "Lifetime Member");
+      var phoneRow = a.phone ? ('<div><b>Phone:</b> <a href="tel:' + esc(a.phone) + '">' + esc(a.phone) + '</a></div>') : "";
+      var emailRow = a.email ? ('<div><b>Email:</b> <a href="mailto:' + esc(a.email) + '">' + esc(a.email) + '</a></div>') : "";
+      var cityRow = a.city ? ('<div><b>City:</b> ' + esc(a.city) + '</div>') : "";
+      var addrRow = a.permanentAddress ? ('<div><b>Address:</b> ' + esc(a.permanentAddress) + '</div>') : "";
+      var link = a.linkedin ? ('<div style="margin-top:4px;"><a href="' + esc(a.linkedin) + '" target="_blank" style="font-size:12.5px; color:var(--navy-mid); font-weight:600;">LinkedIn Profile ↗</a></div>') : "";
+
+      html += '<div class="item-card">'
+        + '<div style="display:flex; gap:12px; align-items:center;">'
+        + '<img class="avatar" src="' + esc(img) + '">'
+        + '<div><h4 style="color:var(--navy);">' + esc(a.name) + '</h4>'
+        + '<span class="badge badge-blue">' + esc(a.dept) + ' • ' + esc(a.batch) + '</span>' + blood + '</div>'
+        + '</div>'
+        + '<div style="font-size:13px; color:#334155;">' + workText + '</div>'
+        + '<div class="dir-details">'
+        + memIdRow + phoneRow + emailRow + cityRow + addrRow
+        + '</div>'
+        + link
+        + '</div>';
+    }
+    el.innerHTML = html;
+  }
+  function toggleJobForm() {
+    var f = document.getElementById("jobForm");
+    f.style.display = f.style.display === "none" ? "block" : "none";
+  }
+
+  // ===== JOBS & REFERRALS (COLLAPSED BY DEFAULT) =====
+  var expandedJobs = {};
+
+  function toggleJobCard(jobId) {
+    expandedJobs[jobId] = !expandedJobs[jobId];
+    renderJobs();
+  }
+
   function renderJobs() {
     var el = document.getElementById("jobsGrid");
     if (!el) return;
@@ -1944,6 +1994,7 @@
       var j = state.jobs[i];
       var replies = Array.isArray(j.replies) ? j.replies : [];
       var canDelete = isAdmin || (String(j.postedEmail || "").toLowerCase() === myEmail);
+      var isOpen = !!expandedJobs[j.id];
 
       var applyHtml = String(j.applyLink || "").indexOf("http") === 0
         ? ('<a href="' + esc(j.applyLink) + '" target="_blank" style="color:var(--success); font-weight:600;">Apply Link ↗</a>')
@@ -1988,28 +2039,46 @@
         repliesHtml = '<div style="font-size:11.5px; color:var(--muted);">No replies yet — be the first to ask or express interest.</div>';
       }
 
+      var previewLine = (!isOpen && j.description)
+        ? ('<p class="job-desc-clamp">' + esc(j.description) + '</p>')
+        : "";
+
+      var docTag = j.docFileId ? ' • 📎 Doc' : '';
+      var toggleLabel = isOpen
+        ? '<span>Hide Details &amp; Replies</span><span>▴</span>'
+        : ('<span>Expand Details &amp; Replies (' + replies.length + ')' + docTag + '</span><span>▾</span>');
+
+      var expandedBody = isOpen
+        ? ('<div style="display:flex; flex-direction:column; gap:10px; padding-top:4px;">'
+          + (j.description ? ('<p style="font-size:12.5px; color:#475569; white-space:pre-line; line-height:1.55;">' + esc(j.description) + '</p>') : '')
+          + docHtml
+          + '<div style="font-size:12.5px;">' + applyHtml + '</div>'
+          + '<div class="job-replies-wrap">'
+          + '<div style="font-size:11.5px; font-weight:700; color:var(--navy);">Replies (' + replies.length + ')</div>'
+          + repliesHtml
+          + '<form class="job-reply-form" onsubmit="handleReplyJob(event, \'' + esc(j.id) + '\', \'jobReplyInp_' + i + '\', this)">'
+          + '<input id="jobReplyInp_' + i + '" maxlength="500" required placeholder="Write a reply or ask for a referral...">'
+          + '<button type="submit" class="btn btn-primary" style="padding:7px 12px; font-size:12px;">Reply</button>'
+          + '</form>'
+          + '</div>'
+          + '</div>')
+        : "";
+
       html += '<div class="item-card">'
         + '<div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;">'
         + '<h4 style="color:var(--navy);">' + esc(j.title) + '</h4>'
         + '<span class="badge badge-blue">' + esc(j.type) + '</span></div>'
         + '<div style="font-size:13px;"><b>' + esc(j.company) + '</b> • ' + esc(j.location) + '</div>'
-        + '<p style="font-size:12.5px; color:#475569;">' + esc(j.description) + '</p>'
-        + docHtml
+        + previewLine
         + '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px; color:var(--muted);">'
         + '<span>Posted by ' + esc(j.postedBy) + ' (' + esc(j.postedOn) + ')</span>' + deleteBtn + '</div>'
-        + '<div style="font-size:12.5px;">' + applyHtml + '</div>'
-        + '<div class="job-replies-wrap">'
-        + '<div style="font-size:11.5px; font-weight:700; color:var(--navy);">Replies (' + replies.length + ')</div>'
-        + repliesHtml
-        + '<form class="job-reply-form" onsubmit="handleReplyJob(event, \'' + esc(j.id) + '\', \'jobReplyInp_' + i + '\', this)">'
-        + '<input id="jobReplyInp_' + i + '" maxlength="500" required placeholder="Write a reply or ask for a referral...">'
-        + '<button type="submit" class="btn btn-primary" style="padding:7px 12px; font-size:12px;">Reply</button>'
-        + '</form>'
-        + '</div>'
+        + '<button type="button" class="job-toggle-btn" onclick="toggleJobCard(\'' + esc(j.id) + '\')">' + toggleLabel + '</button>'
+        + expandedBody
         + '</div>';
     }
     el.innerHTML = html;
   }
+
 
   function handlePostJob(e) {
     e.preventDefault();
@@ -2075,6 +2144,48 @@
     });
   }
 
+  function handleReplyJob(e, jobId, inputId, formEl) {
+    e.preventDefault();
+    var inp = document.getElementById(inputId);
+    var msg = inp ? inp.value.trim() : "";
+    if (!msg) return;
+
+    var btn = formEl.querySelector('button[type="submit"]');
+    btn.disabled = true; btn.textContent = "...";
+
+    var p = state.profile;
+    var meta = (p.role === "Admin")
+      ? "Alumni Cell Admin"
+      : ((p.dept ? p.dept : "Alumni") + (p.batch ? " • Batch " + p.batch : ""));
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false; btn.textContent = "Reply";
+        showToast(res.message);
+        if (res.success && res.reply) {
+          for (var i = 0; i < state.jobs.length; i++) {
+            if (state.jobs[i].id === jobId) {
+              if (!Array.isArray(state.jobs[i].replies)) state.jobs[i].replies = [];
+              state.jobs[i].replies.push(res.reply);
+              break;
+            }
+          }
+          expandedJobs[jobId] = true;
+          renderJobs();
+        }
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false; btn.textContent = "Reply";
+        showToast(err.message);
+      })
+      .replyToJob({
+        jobId: jobId,
+        repliedBy: p.name,
+        repliedEmail: p.email,
+        meta: meta,
+        message: msg
+      });
+  }
 
   function handleDeleteJob(jobId) {
     if (!confirm("Delete this job opening and all its replies?")) return;
@@ -2088,23 +2199,6 @@
       })
       .withFailureHandler(function(err) { showToast(err.message); })
       .deleteJob(jobId, state.profile.role, state.profile.email);
-  }
-
-
-  function handlePostJob(e) {
-    e.preventDefault();
-    var btn = document.getElementById("btnPostJob");
-    btn.disabled = true; btn.textContent = "Publishing...";
-    google.script.run.withSuccessHandler(function(res) {
-      btn.disabled = false; btn.textContent = "Publish Opening";
-      showToast(res.message);
-      if (res.success) { e.target.reset(); toggleJobForm(); loadPortal(state.profile.role, state.profile.email); }
-    }).postJob({
-      postedBy: state.profile.name, postedEmail: state.profile.email,
-      title: document.getElementById("jTitle").value, company: document.getElementById("jCompany").value,
-      location: document.getElementById("jLoc").value, type: document.getElementById("jType").value,
-      applyLink: document.getElementById("jLink").value, description: document.getElementById("jDesc").value
-    });
   }
 
     function previewCareerPhoto(input) {
@@ -2405,10 +2499,7 @@
       .deleteMentorItem(mentorId, state.profile.role, state.profile.email);
   }
   // ===== EVENTS & REUNIONS HUB =====
-  function toggleEventForm() {
-    var f = document.getElementById("eventForm");
-    f.style.display = f.style.display === "none" ? "block" : "none";
-  }
+  
 
   function formatDisplayDate(iso) {
     if (!iso) return "";
@@ -2461,20 +2552,7 @@
     }
   }
 
-  function clearEventInvite() {
-    var inp = document.getElementById("evPoster");
-    if (inp) inp.value = "";
-    var box = document.getElementById("evPosterPreviewBox");
-    if (box) box.style.display = "none";
-    var imgEl = document.getElementById("evPosterPreviewImg");
-    if (imgEl) { imgEl.src = ""; imgEl.style.display = "none"; }
-    var pdfEl = document.getElementById("evPosterPreviewPdf");
-    if (pdfEl) { pdfEl.src = ""; pdfEl.style.display = "none"; }
-    if (window._evPreviewBlobUrl) {
-      URL.revokeObjectURL(window._evPreviewBlobUrl);
-      window._evPreviewBlobUrl = null;
-    }
-  }
+  
 
   function openInviteZoomById(eventId) {
     var ev = null;
@@ -2503,6 +2581,176 @@
   document.addEventListener("keydown", function(ev) {
     if (ev.key === "Escape") closeInviteZoom();
   });
+
+  
+
+  
+
+
+  
+
+  function handleToggleEventStatus(eventId) {
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showToast(res.message);
+        if (res.success) {
+          for (var i = 0; i < state.events.length; i++) {
+            if (state.events[i].id === eventId) { state.events[i].status = res.status; break; }
+          }
+          renderEvents();
+        }
+      })
+      .withFailureHandler(function(err) { showToast(err.message); })
+      .toggleEventStatus(eventId, state.profile.role, state.profile.email);
+  }
+
+  function handleDeleteEvent(eventId) {
+    if (!confirm("Delete this event and all its RSVPs?")) return;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        showToast(res.message);
+        if (res.success) {
+          state.events = state.events.filter(function(ev) { return ev.id !== eventId; });
+          renderEvents();
+          renderAnalytics();
+        }
+      })
+      .withFailureHandler(function(err) { showToast(err.message); })
+      .deleteEvent(eventId, state.profile.role, state.profile.email);
+  }
+
+    var editingEventId = null;
+  var removeExistingPoster = false;
+
+  function toggleEventForm() {
+    var f = document.getElementById("eventForm");
+    if (f.style.display === "none") {
+      editingEventId = null;
+      removeExistingPoster = false;
+      f.reset();
+      clearEventInvite();
+      document.getElementById("evFormHeading").textContent = "Create New Event";
+      document.getElementById("btnCreateEvent").textContent = "Publish Event";
+      document.getElementById("btnCancelEditEvent").style.display = "none";
+      f.style.display = "block";
+    } else {
+      cancelEditEvent();
+    }
+  }
+
+  function openEditEvent(eventId) {
+    var ev = null;
+    for (var i = 0; i < state.events.length; i++) {
+      if (state.events[i].id === eventId) { ev = state.events[i]; break; }
+    }
+    if (!ev) return;
+
+    editingEventId = ev.id;
+    removeExistingPoster = false;
+
+    document.getElementById("evTitle").value = ev.title || "";
+    document.getElementById("evCategory").value = ev.category || "Alumni Meet";
+    document.getElementById("evDate").value = ev.eventDate || "";
+    document.getElementById("evTime").value = ev.eventTime || "";
+    document.getElementById("evVenue").value = ev.venue || "";
+    document.getElementById("evDesc").value = ev.description || "";
+    clearEventInvite(true);
+
+    // Show existing invitation preview if attached
+    if (ev.posterFileId) {
+      var box = document.getElementById("evPosterPreviewBox");
+      var imgEl = document.getElementById("evPosterPreviewImg");
+      var pdfEl = document.getElementById("evPosterPreviewPdf");
+      var nameEl = document.getElementById("evPosterFileName");
+      pdfEl.style.display = "none";
+      imgEl.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(ev.posterFileId) + "&sz=w800";
+      imgEl.style.display = "block";
+      nameEl.textContent = "Current attached invitation (" + (ev.posterMime === "application/pdf" ? "PDF" : "Image") + ") — upload a new file to replace";
+      box.style.display = "block";
+    }
+
+    document.getElementById("evFormHeading").textContent = "Edit Event — " + ev.title;
+    document.getElementById("btnCreateEvent").textContent = "Save Event Changes";
+    document.getElementById("btnCancelEditEvent").style.display = "inline-block";
+
+    var f = document.getElementById("eventForm");
+    f.style.display = "block";
+    f.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cancelEditEvent() {
+    editingEventId = null;
+    removeExistingPoster = false;
+    var f = document.getElementById("eventForm");
+    f.reset();
+    clearEventInvite(true);
+    document.getElementById("evFormHeading").textContent = "Create New Event";
+    document.getElementById("btnCreateEvent").textContent = "Publish Event";
+    document.getElementById("btnCancelEditEvent").style.display = "none";
+    f.style.display = "none";
+  }
+
+  function clearEventInvite(silent) {
+    var inp = document.getElementById("evPoster");
+    if (inp) inp.value = "";
+    var box = document.getElementById("evPosterPreviewBox");
+    if (box) box.style.display = "none";
+    var imgEl = document.getElementById("evPosterPreviewImg");
+    if (imgEl) { imgEl.src = ""; imgEl.style.display = "none"; }
+    var pdfEl = document.getElementById("evPosterPreviewPdf");
+    if (pdfEl) { pdfEl.src = ""; pdfEl.style.display = "none"; }
+    if (window._evPreviewBlobUrl) {
+      URL.revokeObjectURL(window._evPreviewBlobUrl);
+      window._evPreviewBlobUrl = null;
+    }
+    if (!silent && editingEventId) removeExistingPoster = true;
+  }
+
+  // Dynamically sync Veg + Non-Veg meal options with Total Attendees (You + Guests)
+  function buildNumOptions(maxVal, selectedVal) {
+    var h = "";
+    for (var n = 0; n <= maxVal; n++) {
+      h += '<option value="' + n + '"' + (n === selectedVal ? ' selected' : '') + '>' + n + '</option>';
+    }
+    return h;
+  }
+
+  function syncRsvpMeals(idx, changedField) {
+    var gEl = document.getElementById("rsvpGuests_" + idx);
+    var vEl = document.getElementById("rsvpVeg_" + idx);
+    var nvEl = document.getElementById("rsvpNonVeg_" + idx);
+    var hintEl = document.getElementById("rsvpMealHint_" + idx);
+    if (!gEl || !vEl || !nvEl) return;
+
+    var total = 1 + (parseInt(gEl.value, 10) || 0);
+    var veg = parseInt(vEl.value, 10) || 0;
+    var nonVeg = parseInt(nvEl.value, 10) || 0;
+
+    if (changedField === "guests") {
+      // Rebuild dropdown limits and default all attendees to Veg
+      veg = total;
+      nonVeg = 0;
+      vEl.innerHTML = buildNumOptions(total, veg);
+      nvEl.innerHTML = buildNumOptions(total, nonVeg);
+    } else if (changedField === "veg") {
+      if (veg > total) veg = total;
+      if (veg + nonVeg > total) nonVeg = total - veg;
+      nvEl.value = String(nonVeg);
+    } else if (changedField === "nonveg") {
+      if (nonVeg > total) nonVeg = total;
+      if (veg + nonVeg > total) veg = total - nonVeg;
+      vEl.value = String(veg);
+    }
+
+    var noMeal = total - veg - nonVeg;
+    if (hintEl) {
+      var parts = [];
+      if (veg > 0) parts.push(veg + " Veg");
+      if (nonVeg > 0) parts.push(nonVeg + " Non-Veg");
+      if (noMeal > 0) parts.push(noMeal + " No Meal");
+      hintEl.textContent = "Total " + total + " attendee(s): " + (parts.length ? parts.join(" + ") : "No Meal");
+    }
+  }
 
   function renderEvents() {
     var el = document.getElementById("eventsGrid");
@@ -2558,20 +2806,28 @@
 
       var rsvpArea = "";
       if (myRsvp) {
+        var myTotal = 1 + (Number(myRsvp.guests) || 0);
         rsvpArea = '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f0fdf4; border:1px solid #86efac; padding:8px 10px; border-radius:9px; font-size:12px; color:#166534;">'
-          + '<span><b>✓ You\'re Going</b> (Guests: ' + esc(myRsvp.guests) + ' • ' + esc(myRsvp.foodPref) + ')</span>'
+          + '<span><b>✓ You\'re Going</b> (Total: ' + myTotal + ' • ' + esc(myRsvp.foodPref) + ')</span>'
           + '<button type="button" class="link-btn" style="color:var(--danger); font-size:11.5px;" onclick="handleEventRsvp(\'' + esc(ev.id) + '\', ' + i + ', \'CANCEL\', this)">Cancel RSVP</button>'
           + '</div>';
       } else if (!isClosed) {
-        rsvpArea = '<div class="rsvp-controls">'
-          + '<select id="rsvpGuests_' + i + '" title="Accompanying Guests">'
-          + '<option value="0">0 Guests</option><option value="1">+1 Guest</option><option value="2">+2 Guests</option><option value="3">+3 Guests</option>'
-          + '</select>'
-          + '<select id="rsvpFood_' + i + '" title="Meal Preference">'
-          + '<option value="Veg">Veg</option><option value="Non-Veg">Non-Veg</option><option value="Not Applicable">No Meal</option>'
-          + '</select>'
-          + '<button type="button" class="btn btn-success" style="padding:7px 14px; font-size:12px; flex:1;" onclick="handleEventRsvp(\'' + esc(ev.id) + '\', ' + i + ', \'GOING\', this)">1-Click RSVP</button>'
-          + '</div>';
+        rsvpArea = '<div class="rsvp-meal-grid">'
+          + '<div class="rsvp-meal-cell"><label>Guests</label>'
+          + '<select id="rsvpGuests_' + i + '" onchange="syncRsvpMeals(' + i + ', \'guests\')">'
+          + '<option value="0">0 (+You = 1)</option><option value="1">+1 (Total 2)</option><option value="2">+2 (Total 3)</option><option value="3">+3 (Total 4)</option><option value="4">+4 (Total 5)</option>'
+          + '</select></div>'
+          + '<div class="rsvp-meal-cell"><label>Veg Meals</label>'
+          + '<select id="rsvpVeg_' + i + '" onchange="syncRsvpMeals(' + i + ', \'veg\')">'
+          + '<option value="0">0</option><option value="1" selected>1</option>'
+          + '</select></div>'
+          + '<div class="rsvp-meal-cell"><label>Non-Veg Meals</label>'
+          + '<select id="rsvpNonVeg_' + i + '" onchange="syncRsvpMeals(' + i + ', \'nonveg\')">'
+          + '<option value="0" selected>0</option><option value="1">1</option>'
+          + '</select></div>'
+          + '</div>'
+          + '<div id="rsvpMealHint_' + i + '" style="font-size:11px; color:var(--muted);">Total 1 attendee(s): 1 Veg (set both to 0 for No Meal)</div>'
+          + '<button type="button" class="btn btn-success" style="padding:8px 14px; font-size:12px; width:100%;" onclick="handleEventRsvp(\'' + esc(ev.id) + '\', ' + i + ', \'GOING\', this)">1-Click RSVP</button>';
       } else {
         rsvpArea = '<div style="font-size:11.5px; color:var(--muted); font-style:italic;">RSVPs are closed for this event.</div>';
       }
@@ -2590,6 +2846,7 @@
           + '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:11.5px;">'
           + '<button type="button" class="link-btn" style="color:var(--success);" onclick="exportEventAttendeesCSV(\'' + esc(ev.id) + '\')">Export Attendees CSV (' + rsvps.length + ')</button>'
           + '<div style="display:flex; gap:10px;">'
+          + '<button type="button" class="link-btn" style="color:var(--navy);" onclick="openEditEvent(\'' + esc(ev.id) + '\')">Edit</button>'
           + '<button type="button" class="link-btn" onclick="handleToggleEventStatus(\'' + esc(ev.id) + '\')">' + (isClosed ? 'Reopen' : 'Close RSVP') + '</button>'
           + '<button type="button" class="link-btn" style="color:var(--danger);" onclick="handleDeleteEvent(\'' + esc(ev.id) + '\')">Delete</button>'
           + '</div></div>'
@@ -2624,11 +2881,16 @@
       if (!isPdf && posterFile.size > 10 * 1024 * 1024) return showToast("Invitation image is too large (max 10 MB).");
     }
 
+    var isEdit = !!editingEventId;
     var btn = document.getElementById("btnCreateEvent");
     btn.disabled = true;
-    btn.textContent = posterFile ? "Uploading Invitation & Publishing..." : "Publishing...";
+    btn.textContent = posterFile
+      ? (isEdit ? "Uploading & Updating..." : "Uploading Invitation & Publishing...")
+      : (isEdit ? "Saving Changes..." : "Publishing...");
 
     var payload = {
+      eventId: editingEventId,
+      removePoster: removeExistingPoster && !posterFile,
       createdRole: state.profile.role,
       createdEmail: state.profile.email,
       createdBy: state.profile.name,
@@ -2646,37 +2908,51 @@
         payload.posterBase64 = fileObj.base64;
         payload.posterMime = fileObj.mime;
       }
-      google.script.run
+
+      var runner = google.script.run
         .withSuccessHandler(function(res) {
-          btn.disabled = false; btn.textContent = "Publish Event";
+          btn.disabled = false;
+          btn.textContent = isEdit ? "Save Event Changes" : "Publish Event";
           showToast(res.message);
           if (res.success && res.event) {
             if (!Array.isArray(state.events)) state.events = [];
-            state.events.unshift(res.event);
-            e.target.reset();
-            clearEventInvite();
-            toggleEventForm();
+            if (isEdit) {
+              for (var i = 0; i < state.events.length; i++) {
+                if (state.events[i].id === res.event.id) {
+                  res.event.rsvps = state.events[i].rsvps || [];
+                  state.events[i] = res.event;
+                  break;
+                }
+              }
+            } else {
+              state.events.unshift(res.event);
+            }
+            cancelEditEvent();
             renderEvents();
             if (state.profile.role === "Admin") renderAnalytics();
           }
         })
         .withFailureHandler(function(err) {
-          btn.disabled = false; btn.textContent = "Publish Event";
+          btn.disabled = false;
+          btn.textContent = isEdit ? "Save Event Changes" : "Publish Event";
           showToast(err.message);
-        })
-        .createEvent(payload);
+        });
+
+      if (isEdit) runner.updateEvent(payload);
+      else runner.createEvent(payload);
     }).catch(function(err) {
-      btn.disabled = false; btn.textContent = "Publish Event";
+      btn.disabled = false;
+      btn.textContent = isEdit ? "Save Event Changes" : "Publish Event";
       showToast("File read error: " + err.message);
     });
   }
-
 
   function handleEventRsvp(eventId, idx, action, btnEl) {
     var origText = btnEl ? btnEl.textContent : "";
     if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Saving..."; }
     var gEl = document.getElementById("rsvpGuests_" + idx);
-    var fEl = document.getElementById("rsvpFood_" + idx);
+    var vEl = document.getElementById("rsvpVeg_" + idx);
+    var nvEl = document.getElementById("rsvpNonVeg_" + idx);
     var p = state.profile;
 
     google.script.run
@@ -2710,38 +2986,9 @@
         batch: p.batch || "",
         phone: p.phone || "",
         guests: gEl ? gEl.value : 0,
-        foodPref: fEl ? fEl.value : "Veg"
+        vegCount: vEl ? vEl.value : 0,
+        nonVegCount: nvEl ? nvEl.value : 0
       });
-  }
-
-  function handleToggleEventStatus(eventId) {
-    google.script.run
-      .withSuccessHandler(function(res) {
-        showToast(res.message);
-        if (res.success) {
-          for (var i = 0; i < state.events.length; i++) {
-            if (state.events[i].id === eventId) { state.events[i].status = res.status; break; }
-          }
-          renderEvents();
-        }
-      })
-      .withFailureHandler(function(err) { showToast(err.message); })
-      .toggleEventStatus(eventId, state.profile.role, state.profile.email);
-  }
-
-  function handleDeleteEvent(eventId) {
-    if (!confirm("Delete this event and all its RSVPs?")) return;
-    google.script.run
-      .withSuccessHandler(function(res) {
-        showToast(res.message);
-        if (res.success) {
-          state.events = state.events.filter(function(ev) { return ev.id !== eventId; });
-          renderEvents();
-          renderAnalytics();
-        }
-      })
-      .withFailureHandler(function(err) { showToast(err.message); })
-      .deleteEvent(eventId, state.profile.role, state.profile.email);
   }
 
   function exportEventAttendeesCSV(eventId) {
@@ -2751,10 +2998,15 @@
     }
     if (!ev || !ev.rsvps || !ev.rsvps.length) return showToast("No RSVPs to export for this event.");
 
-    var headers = ["RSVP_ID","Member_Name","Email","Department","Batch","Phone","Guests","Total_Headcount","Meal_Preference","RSVP_On"];
+    var headers = ["RSVP_ID","Member_Name","Email","Department","Batch","Phone","Guests","Total_Headcount","Veg_Meals","NonVeg_Meals","Meal_Summary","RSVP_On"];
     var rows = ev.rsvps.map(function(r) {
       var headcount = 1 + (Number(r.guests) || 0);
-      return [r.id, r.name, r.email, r.dept, r.batch, r.phone, r.guests, headcount, r.foodPref, r.rsvpOn]
+      var fp = String(r.foodPref || "");
+      var vegMatch = fp.match(/(\d+)\s*Veg/i);
+      var nvMatch = fp.match(/(\d+)\s*Non-Veg/i);
+      var vegCount = vegMatch ? parseInt(vegMatch[1], 10) : (fp === "Veg" ? headcount : 0);
+      var nvCount = nvMatch ? parseInt(nvMatch[1], 10) : (fp === "Non-Veg" ? headcount : 0);
+      return [r.id, r.name, r.email, r.dept, r.batch, r.phone, r.guests, headcount, vegCount, nvCount, fp, r.rsvpOn]
         .map(function(v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(",");
     });
     var blob = new Blob([[headers.join(",")].concat(rows).join("\n")], { type: "text/csv" });
@@ -2763,6 +3015,7 @@
     a.download = "SIT_Event_Attendees_" + ev.title.replace(/[^a-zA-Z0-9]/g, "_") + ".csv";
     a.click();
   }
+
 
   // ===== ADMIN ANALYTICS DASHBOARD =====
   function countByField(list, keyFn) {
