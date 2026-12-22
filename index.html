@@ -592,7 +592,11 @@
       <button type="button" class="btn btn-primary" onclick="toggleJobForm()">+ Post an Opening</button>
     </div>
     <form id="jobForm" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:20px;" onsubmit="handlePostJob(event)">
-         
+         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+     <b id="jobFormHeading" style="color:var(--navy); font-size:14px;">Post a Job / Referral Opening</b>
+     <button id="btnCancelEditJob" type="button" class="link-btn" style="display:none; color:var(--danger);" onclick="cancelEditJob()">Cancel Edit</button>
+   </div>
+   
 
       <div class="grid" style="margin-bottom:12px;">
         <div class="input-box"><label>Job Role *</label><input id="jTitle" required></div>
@@ -634,6 +638,11 @@
     </div>
 
     <form id="mentorForm" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:20px;" onsubmit="handlePostMentor(event)">
+         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+     <b id="mentorFormHeading" style="color:var(--navy); font-size:14px;">Post Project / Offer Mentorship</b>
+     <button id="btnCancelEditMentor" type="button" class="link-btn" style="display:none; color:var(--danger);" onclick="cancelEditMentor()">Cancel Edit</button>
+   </div>
+
       <div class="grid" style="margin-bottom:12px;">
         <div class="input-box">
           <label>Listing Type *</label>
@@ -754,8 +763,6 @@
       <div class="grid" style="margin-bottom:12px;">
         <div class="input-box"><label>Event Title *</label><input id="evTitle" required placeholder="e.g., Annual SIT Alumni Meet 2027"></div>
 
-
-        <div class="input-box"><label>Event Title *</label><input id="evTitle" required placeholder="e.g., Annual SIT Alumni Meet 2027"></div>
         <div class="input-box">
           <label>Category</label>
           <select id="evCategory">
@@ -885,20 +892,20 @@
 
 <script>
   // PASTE YOUR NEW APPS SCRIPT /exec URL INSIDE THE QUOTES BELOW
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbyLkEJXmyarTkmM1qVb3livJcx2RXZZzsNMvzyXI2e-myvp5vnG3oA0fzDMncww5v6E/exec";
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbzV_PUQg_E5-DzKcseIy2n0IA1tGMY1BBLIN0x80c3cPWBdHPxtvF4t5amF3T1_6y4a/exec";
 
   (function initApiBridge() {
     if (typeof google !== "undefined" && google.script && google.script.run) return;
 
-   var METHODS = [
-   "sendGmailOtp", "verifyOtpAndResetPassword", "registerAlumniWithOtp",
-   "loginUser", "getPortalBundle", "submitMembershipApplication",
-   "updateMemberProfile", "accountsDecision", "adminDecision",
-   "postJob", "replyToJob", "deleteJob",
-   "postMentorItem", "replyMentorItem", "toggleMentorStatus", "deleteMentorItem",
-   "createEvent", "updateEvent", "toggleEventRsvp", "toggleEventStatus", "deleteEvent"
+      var METHODS = [
+     "sendGmailOtp", "verifyOtpAndResetPassword", "registerAlumniWithOtp",
+     "loginUser", "getPortalBundle", "submitMembershipApplication",
+     "updateMemberProfile", "accountsDecision", "adminDecision",
+     "postJob", "updateJob", "replyToJob", "deleteJob",
+     "postMentorItem", "updateMentorItem", "replyMentorItem", "toggleMentorStatus", "deleteMentorItem",
+     "createEvent", "updateEvent", "toggleEventRsvp", "toggleEventStatus", "deleteEvent"
+   ];
 
- ];
 
 
 
@@ -1809,6 +1816,8 @@
       function previewJobDoc(input) {
     var file = input && input.files ? input.files[0] : null;
     if (!file) return clearJobDoc();
+     removeExistingJobDoc = false;
+
 
     var isImg = (file.type && file.type.indexOf("image/") === 0);
     var isPdf = (file.type === "application/pdf" || /\.pdf$/i.test(file.name));
@@ -1857,22 +1866,7 @@
     }
   }
 
-  function clearJobDoc() {
-    var inp = document.getElementById("jDoc");
-    if (inp) inp.value = "";
-    var box = document.getElementById("jDocPreviewBox");
-    if (box) box.style.display = "none";
-    var imgEl = document.getElementById("jDocPreviewImg");
-    if (imgEl) { imgEl.src = ""; imgEl.style.display = "none"; }
-    var pdfEl = document.getElementById("jDocPreviewPdf");
-    if (pdfEl) { pdfEl.src = ""; pdfEl.style.display = "none"; }
-    var wordEl = document.getElementById("jDocPreviewWord");
-    if (wordEl) wordEl.style.display = "none";
-    if (window._jobDocBlobUrl) {
-      URL.revokeObjectURL(window._jobDocBlobUrl);
-      window._jobDocBlobUrl = null;
-    }
-  }
+  
 
   function openJobDocModal(jobId) {
     var job = null;
@@ -1968,9 +1962,104 @@
     }
     el.innerHTML = html;
   }
+  
+
+  // ===== JOBS & REFERRALS (COLLAPSED BY DEFAULT) =====
+ var editingJobId = null;
+  var removeExistingJobDoc = false;
+function clearJobDoc(silent) {
+    var inp = document.getElementById("jDoc");
+    if (inp) inp.value = "";
+    var box = document.getElementById("jDocPreviewBox");
+    if (box) box.style.display = "none";
+    var imgEl = document.getElementById("jDocPreviewImg");
+    if (imgEl) { imgEl.src = ""; imgEl.style.display = "none"; }
+    var pdfEl = document.getElementById("jDocPreviewPdf");
+    if (pdfEl) { pdfEl.src = ""; pdfEl.style.display = "none"; }
+    var wordEl = document.getElementById("jDocPreviewWord");
+    if (wordEl) wordEl.style.display = "none";
+    if (window._jobDocBlobUrl) {
+      URL.revokeObjectURL(window._jobDocBlobUrl);
+      window._jobDocBlobUrl = null;
+    }
+    if (!silent && editingJobId) removeExistingJobDoc = true;
+  }
+
   function toggleJobForm() {
     var f = document.getElementById("jobForm");
-    f.style.display = f.style.display === "none" ? "block" : "none";
+    if (f.style.display === "none") {
+      editingJobId = null;
+      removeExistingJobDoc = false;
+      f.reset();
+      clearJobDoc(true);
+      document.getElementById("jobFormHeading").textContent = "Post a Job / Referral Opening";
+      document.getElementById("btnPostJob").textContent = "Publish Opening";
+      document.getElementById("btnCancelEditJob").style.display = "none";
+      f.style.display = "block";
+    } else {
+      cancelEditJob();
+    }
+  }
+
+  function openEditJob(jobId) {
+    var j = null;
+    for (var i = 0; i < state.jobs.length; i++) {
+      if (state.jobs[i].id === jobId) { j = state.jobs[i]; break; }
+    }
+    if (!j) return;
+
+    editingJobId = j.id;
+    removeExistingJobDoc = false;
+
+    document.getElementById("jTitle").value = j.title || "";
+    document.getElementById("jCompany").value = j.company || "";
+    document.getElementById("jLoc").value = j.location || "";
+    document.getElementById("jType").value = j.type || "Full-Time";
+    document.getElementById("jLink").value = j.applyLink || "";
+    document.getElementById("jDesc").value = j.description || "";
+    clearJobDoc(true);
+
+    if (j.docFileId) {
+      var box = document.getElementById("jDocPreviewBox");
+      var imgEl = document.getElementById("jDocPreviewImg");
+      var pdfEl = document.getElementById("jDocPreviewPdf");
+      var wordEl = document.getElementById("jDocPreviewWord");
+      var nameEl = document.getElementById("jDocFileName");
+      var isImgOrPdf = (j.docMime && (j.docMime.indexOf("image/") === 0 || j.docMime === "application/pdf"));
+
+      pdfEl.style.display = "none";
+      if (isImgOrPdf) {
+        wordEl.style.display = "none";
+        imgEl.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(j.docFileId) + "&sz=w800";
+        imgEl.style.display = "block";
+      } else {
+        imgEl.style.display = "none";
+        document.getElementById("jDocWordLabel").textContent = "Current attached document: " + (j.docName || "Attached File");
+        wordEl.style.display = "flex";
+      }
+      nameEl.textContent = "Current file: " + (j.docName || "Document") + " — upload a new file to replace";
+      box.style.display = "block";
+    }
+
+    document.getElementById("jobFormHeading").textContent = "Edit Job Opening";
+    document.getElementById("btnPostJob").textContent = "Save Job Changes";
+    document.getElementById("btnCancelEditJob").style.display = "inline-block";
+
+    var f = document.getElementById("jobForm");
+    f.style.display = "block";
+    f.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cancelEditJob() {
+    editingJobId = null;
+    removeExistingJobDoc = false;
+    var f = document.getElementById("jobForm");
+    f.reset();
+    clearJobDoc(true);
+    document.getElementById("jobFormHeading").textContent = "Post a Job / Referral Opening";
+    document.getElementById("btnPostJob").textContent = "Publish Opening";
+    document.getElementById("btnCancelEditJob").style.display = "none";
+    f.style.display = "none";
   }
 
   // ===== JOBS & REFERRALS (COLLAPSED BY DEFAULT) =====
@@ -1995,15 +2084,18 @@
     for (var i = 0; i < state.jobs.length; i++) {
       var j = state.jobs[i];
       var replies = Array.isArray(j.replies) ? j.replies : [];
-      var canDelete = isAdmin || (String(j.postedEmail || "").toLowerCase() === myEmail);
+      var canManage = isAdmin || (String(j.postedEmail || "").toLowerCase() === myEmail);
       var isOpen = !!expandedJobs[j.id];
 
       var applyHtml = String(j.applyLink || "").indexOf("http") === 0
         ? ('<a href="' + esc(j.applyLink) + '" target="_blank" style="color:var(--success); font-weight:600;">Apply Link ↗</a>')
         : ('<b>Contact:</b> ' + esc(j.applyLink));
 
-      var deleteBtn = canDelete
-        ? ('<button type="button" class="link-btn" style="color:var(--danger); font-size:11.5px;" onclick="handleDeleteJob(\'' + esc(j.id) + '\')">Delete</button>')
+      var manageBtns = canManage
+        ? ('<div style="display:flex; gap:10px; align-items:center;">'
+          + '<button type="button" class="link-btn" style="color:var(--navy); font-size:11.5px;" onclick="openEditJob(\'' + esc(j.id) + '\')">Edit</button>'
+          + '<button type="button" class="link-btn" style="color:var(--danger); font-size:11.5px;" onclick="handleDeleteJob(\'' + esc(j.id) + '\')">Delete</button>'
+          + '</div>')
         : "";
 
       var docHtml = "";
@@ -2073,14 +2165,13 @@
         + '<div style="font-size:13px;"><b>' + esc(j.company) + '</b> • ' + esc(j.location) + '</div>'
         + previewLine
         + '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px; color:var(--muted);">'
-        + '<span>Posted by ' + esc(j.postedBy) + ' (' + esc(j.postedOn) + ')</span>' + deleteBtn + '</div>'
+        + '<span>Posted by ' + esc(j.postedBy) + ' (' + esc(j.postedOn) + ')</span>' + manageBtns + '</div>'
         + '<button type="button" class="job-toggle-btn" onclick="toggleJobCard(\'' + esc(j.id) + '\')">' + toggleLabel + '</button>'
         + expandedBody
         + '</div>';
     }
     el.innerHTML = html;
   }
-
 
   function handlePostJob(e) {
     e.preventDefault();
@@ -2091,11 +2182,18 @@
       if (!isImg && docFile.size > 5 * 1024 * 1024) return showToast("Document file must be under 5 MB.");
     }
 
+    var isEdit = !!editingJobId;
     var btn = document.getElementById("btnPostJob");
     btn.disabled = true;
-    btn.textContent = docFile ? "Uploading Document & Publishing..." : "Publishing...";
+    btn.textContent = docFile
+      ? (isEdit ? "Uploading & Updating..." : "Uploading Document & Publishing...")
+      : (isEdit ? "Saving Changes..." : "Publishing...");
 
     var payload = {
+      jobId: editingJobId,
+      removeDoc: removeExistingJobDoc && !docFile,
+      userRole: state.profile.role,
+      userEmail: state.profile.email,
       postedBy: state.profile.name,
       postedEmail: state.profile.email,
       title: document.getElementById("jTitle").value,
@@ -2119,32 +2217,45 @@
         payload.docName = docFile.name;
       }
 
-      google.script.run
+      var runner = google.script.run
         .withSuccessHandler(function(res) {
-          btn.disabled = false; btn.textContent = "Publish Opening";
+          btn.disabled = false;
+          btn.textContent = isEdit ? "Save Job Changes" : "Publish Opening";
           showToast(res.message);
-          if (res.success) {
-            e.target.reset();
-            clearJobDoc();
-            toggleJobForm();
-            if (res.job) {
-              state.jobs.unshift(res.job);
-              renderJobs();
+          if (res.success && res.job) {
+            if (isEdit) {
+              for (var i = 0; i < state.jobs.length; i++) {
+                if (state.jobs[i].id === res.job.id) {
+                  res.job.replies = state.jobs[i].replies || [];
+                  state.jobs[i] = res.job;
+                  break;
+                }
+              }
             } else {
-              loadPortal(state.profile.role, state.profile.email);
+              state.jobs.unshift(res.job);
             }
+            cancelEditJob();
+            renderJobs();
           }
         })
         .withFailureHandler(function(err) {
-          btn.disabled = false; btn.textContent = "Publish Opening";
+          btn.disabled = false;
+          btn.textContent = isEdit ? "Save Job Changes" : "Publish Opening";
           showToast(err.message);
-        })
-        .postJob(payload);
+        });
+
+      if (isEdit) runner.updateJob(payload);
+      else runner.postJob(payload);
     }).catch(function(err) {
-      btn.disabled = false; btn.textContent = "Publish Opening";
+      btn.disabled = false;
+      btn.textContent = isEdit ? "Save Job Changes" : "Publish Opening";
       showToast("File read error: " + err.message);
     });
   }
+  
+
+
+  
 
   function handleReplyJob(e, jobId, inputId, formEl) {
     e.preventDefault();
@@ -2286,10 +2397,55 @@
     });
   }
 
-  // ===== PROJECT MENTORING HUB =====
+    // ===== PROJECT MENTORING HUB =====
+  var editingMentorId = null;
+
   function toggleMentorForm() {
     var f = document.getElementById("mentorForm");
-    f.style.display = f.style.display === "none" ? "block" : "none";
+    if (f.style.display === "none") {
+      editingMentorId = null;
+      f.reset();
+      document.getElementById("mentorFormHeading").textContent = "Post Project / Offer Mentorship";
+      document.getElementById("btnPostMentor").textContent = "Publish Mentoring Listing";
+      document.getElementById("btnCancelEditMentor").style.display = "none";
+      f.style.display = "block";
+    } else {
+      cancelEditMentor();
+    }
+  }
+
+  function openEditMentor(mentorId) {
+    var m = null;
+    for (var i = 0; i < state.mentoring.length; i++) {
+      if (state.mentoring[i].id === mentorId) { m = state.mentoring[i]; break; }
+    }
+    if (!m) return;
+
+    editingMentorId = m.id;
+    document.getElementById("pmType").value = m.listingType || "Offering Mentorship";
+    document.getElementById("pmTitle").value = m.title || "";
+    document.getElementById("pmDomain").value = m.domain || "";
+    document.getElementById("pmMode").value = m.mode || "Online";
+    document.getElementById("pmLink").value = m.contactLink || "";
+    document.getElementById("pmDesc").value = m.description || "";
+
+    document.getElementById("mentorFormHeading").textContent = "Edit Mentoring Listing";
+    document.getElementById("btnPostMentor").textContent = "Save Listing Changes";
+    document.getElementById("btnCancelEditMentor").style.display = "inline-block";
+
+    var f = document.getElementById("mentorForm");
+    f.style.display = "block";
+    f.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cancelEditMentor() {
+    editingMentorId = null;
+    var f = document.getElementById("mentorForm");
+    f.reset();
+    document.getElementById("mentorFormHeading").textContent = "Post Project / Offer Mentorship";
+    document.getElementById("btnPostMentor").textContent = "Publish Mentoring Listing";
+    document.getElementById("btnCancelEditMentor").style.display = "none";
+    f.style.display = "none";
   }
 
   function renderMentoring() {
@@ -2337,6 +2493,7 @@
       var manageHtml = "";
       if (canManage) {
         manageHtml = '<div style="display:flex; gap:10px; align-items:center;">'
+          + '<button type="button" class="link-btn" style="color:var(--navy); font-size:11.5px;" onclick="openEditMentor(\'' + esc(m.id) + '\')">Edit</button>'
           + '<button type="button" class="link-btn" style="font-size:11.5px;" onclick="handleToggleMentorStatus(\'' + esc(m.id) + '\')">' + (isClosed ? 'Reopen' : 'Mark Closed') + '</button>'
           + '<button type="button" class="link-btn" style="color:var(--danger); font-size:11.5px;" onclick="handleDeleteMentor(\'' + esc(m.id) + '\')">Delete</button>'
           + '</div>';
@@ -2392,41 +2549,63 @@
 
   function handlePostMentor(e) {
     e.preventDefault();
+    var isEdit = !!editingMentorId;
     var btn = document.getElementById("btnPostMentor");
-    btn.disabled = true; btn.textContent = "Publishing...";
+    btn.disabled = true;
+    btn.textContent = isEdit ? "Saving Changes..." : "Publishing...";
     var p = state.profile;
     var meta = (p.role === "Admin")
       ? "Alumni Cell Admin"
       : ((p.dept ? p.dept : "Alumni") + (p.batch ? " • Batch " + p.batch : ""));
 
-    google.script.run
+    var payload = {
+      mentorId: editingMentorId,
+      userRole: p.role,
+      userEmail: p.email,
+      listingType: document.getElementById("pmType").value,
+      title: document.getElementById("pmTitle").value,
+      domain: document.getElementById("pmDomain").value,
+      mode: document.getElementById("pmMode").value,
+      contactLink: document.getElementById("pmLink").value,
+      description: document.getElementById("pmDesc").value,
+      postedBy: p.name,
+      postedEmail: p.email,
+      postedMeta: meta
+    };
+
+    var runner = google.script.run
       .withSuccessHandler(function(res) {
-        btn.disabled = false; btn.textContent = "Publish Mentoring Listing";
+        btn.disabled = false;
+        btn.textContent = isEdit ? "Save Listing Changes" : "Publish Mentoring Listing";
         showToast(res.message);
         if (res.success && res.item) {
           if (!Array.isArray(state.mentoring)) state.mentoring = [];
-          state.mentoring.unshift(res.item);
-          e.target.reset();
-          toggleMentorForm();
+          if (isEdit) {
+            for (var i = 0; i < state.mentoring.length; i++) {
+              if (state.mentoring[i].id === res.item.id) {
+                res.item.replies = state.mentoring[i].replies || [];
+                state.mentoring[i] = res.item;
+                break;
+              }
+            }
+          } else {
+            state.mentoring.unshift(res.item);
+          }
+          cancelEditMentor();
           renderMentoring();
         }
       })
       .withFailureHandler(function(err) {
-        btn.disabled = false; btn.textContent = "Publish Mentoring Listing";
+        btn.disabled = false;
+        btn.textContent = isEdit ? "Save Listing Changes" : "Publish Mentoring Listing";
         showToast(err.message);
-      })
-      .postMentorItem({
-        listingType: document.getElementById("pmType").value,
-        title: document.getElementById("pmTitle").value,
-        domain: document.getElementById("pmDomain").value,
-        mode: document.getElementById("pmMode").value,
-        contactLink: document.getElementById("pmLink").value,
-        description: document.getElementById("pmDesc").value,
-        postedBy: p.name,
-        postedEmail: p.email,
-        postedMeta: meta
       });
+
+    if (isEdit) runner.updateMentorItem(payload);
+    else runner.postMentorItem(payload);
   }
+
+  
 
   function handleReplyMentor(e, mentorId, inputId, formEl) {
     e.preventDefault();
@@ -2671,7 +2850,8 @@
       box.style.display = "block";
     }
 
-    document.getElementById("evFormHeading").textContent = "Edit Event — " + ev.title;
+    document.getElementById("evFormHeading").textContent = "Edit Event Details";
+
     document.getElementById("btnCreateEvent").textContent = "Save Event Changes";
     document.getElementById("btnCancelEditEvent").style.display = "inline-block";
 
