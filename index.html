@@ -746,12 +746,14 @@
       <button id="btnToggleEventForm" type="button" class="btn btn-primary" style="display:none;" onclick="toggleEventForm()">+ Create Event</button>
     </div>
 
-    <form id="eventForm" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:20px;" onsubmit="handleCreateEvent(event)">
+        <form id="eventForm" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:20px;" onsubmit="handleCreateEvent(event)">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <b id="evFormHeading" style="color:var(--navy); font-size:14px;">Create New Event</b>
+        <button id="btnCancelEditEvent" type="button" class="link-btn" style="display:none; color:var(--danger);" onclick="cancelEditEvent()">Cancel Edit</button>
+      </div>
       <div class="grid" style="margin-bottom:12px;">
-           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-     <b id="evFormHeading" style="color:var(--navy); font-size:14px;">Create New Event</b>
-     <button id="btnCancelEditEvent" type="button" class="link-btn" style="display:none; color:var(--danger);" onclick="cancelEditEvent()">Cancel Edit</button>
-   </div>
+        <div class="input-box"><label>Event Title *</label><input id="evTitle" required placeholder="e.g., Annual SIT Alumni Meet 2027"></div>
+
 
         <div class="input-box"><label>Event Title *</label><input id="evTitle" required placeholder="e.g., Annual SIT Alumni Meet 2027"></div>
         <div class="input-box">
